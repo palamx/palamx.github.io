@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palampampamx | ห้องนั่งเล่นแปมแปม 🛋️✨</title>
+    <meta name="description" content="แปมแปม (Palampampamx) — เกม การ์ด &amp; ไลฟ์สไตล์สุดป่วน 🎮🃏✨ แวะมานั่งเล่น เช็กตารางไลฟ์ และตามทุกช่องทางได้ที่นี่">
+    <meta property="og:title" content="Palampampamx | ห้องนั่งเล่นแปมแปม 🛋️✨">
+    <meta property="og:description" content="เกม การ์ด &amp; ไลฟ์สไตล์สุดป่วน 🎮🃏✨ แวะมานั่งเล่นคุยกันในไลฟ์ได้น้า">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Sticky Strip -->
+    <div class="top-strip">
+        <div class="strip-inner">
+            <span class="kingdom-tag">🛋️ ห้องนั่งเล่นแปมแปม</span>
+            <div class="strip-actions">
+                <a href="#qna-section" class="strip-btn">
+                    <i class="fa-regular fa-comment-dots"></i>
+                    <span>ฝากคำถาม</span>
+                </a>
+                <button type="button" class="strip-btn strip-btn-accent" id="open-work-modal">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>ติดต่องาน</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="page-wrap">
+        <!-- HERO BENTO CARD -->
+        <section class="card hero-card">
+            <div class="hero-stickers" aria-hidden="true">
+                <span class="sparkle sp-1">✦</span>
+                <span class="sparkle sp-2">✦</span>
+                <span class="sparkle sp-3">★</span>
+            </div>
+
+            <div class="hero-layout">
+                <!-- Polaroid Sticker Avatar -->
+                <div class="polaroid-wrap">
+                    <div class="polaroid-top-label">PALAM + LIVE</div>
+                    <div class="polaroid-frame" id="avatar-trigger" title="คลิกเพื่อลองสลับดูตัวอย่างสถานะ LIVE">
+                        <img src="avatar.jpg" alt="แปมแปม Palampampamx" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="avatar-fallback" style="display:none;">
+                            <i class="fa-solid fa-couch"></i>
+                        </div>
+                    </div>
+                    <div class="polaroid-footer">@palampampamx</div>
+                    <span class="cheeky-tag" id="polaroid-game-tag">Zelda 🎮</span>
+                </div>
+
+                <!-- Hero Info & Dynamic Live Status -->
+                <div class="hero-info">
+                    <div class="status-row">
+                        <div class="mood-pill" id="live-status-pill">
+                            <span class="status-dot" id="status-dot"></span>
+                            <span id="status-text">กำลังแอบส่อง YouTube แป๊บน้า...</span>
+                        </div>
+                    </div>
+
+                    <div class="title-row">
+                        <h1 class="creator-name">Palampampamx</h1>
+                        <span class="bang-badge" aria-hidden="true">!?</span>
+                    </div>
+
+                    <p class="tagline">เกม · การ์ด · ไลฟ์สไตล์สุดป่วน 🎮🃏✨</p>
+                    <p class="bio-desc">
+                        แวะมานั่งเล่นกัน! 👋 ชวนเม้าท์ เล่น <strong>Zelda</strong> แกะ<strong>การ์ดโปเกมอน</strong>
+                        ฟีลมานั่งเล่นบ้านเพื่อน — <span class="nowrap">เหงาๆ</span> ก็แวะมาคุยในไลฟ์ได้น้า
+                    </p>
+
+                    <div class="hero-ctas">
+                        <a href="https://www.youtube.com/@palampampamx" class="btn btn-primary" id="hero-yt-btn" target="_blank" rel="noopener">
+                            <i class="fa-brands fa-youtube"></i>
+                            <span id="hero-yt-label">แวะไปบ้านหลัก (YouTube)</span>
+                        </a>
+                        <a href="https://easydonate.app/palamx" class="btn btn-honey" target="_blank" rel="noopener">
+                            <i class="fa-solid fa-heart"></i>
+                            <span>สนับสนุนแปมแปม 💛</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BENTO ROW 1: LIVE SCHEDULE + PLAYLISTS / NOW -->
+        <div class="bento-grid">
+            <!-- LIVE SCHEDULE -->
+            <section class="card bento-routine">
+                <div class="washi-tape tape-coral" aria-hidden="true"></div>
+                <div class="card-head">
+                    <div class="card-title-group">
+                        <span class="icon-badge bg-coral"><i class="fa-regular fa-calendar-check"></i></span>
+                        <div>
+                            <h2>ตารางไลฟ์ YouTube</h2>
+                            <p class="card-sub">แวะมานั่งคุยกันตามเวลาประมาณนี้น้า</p>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="routine-list" id="routine-list">
+                    <li class="routine-row" data-days="1,3">
+                        <div class="routine-top">
+                            <span class="day-badge badge-live">จันทร์ &amp; พุธ</span>
+                            <span class="time-text">10:00–12:30 น.</span>
+                        </div>
+                        <p class="routine-desc">🔴 <strong>Morning Live</strong> นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า <em>(ตกค่ำๆ มักจะหนีไปยิมการ์ด 🃏)</em></p>
+                    </li>
+
+                    <li class="routine-row" data-days="0,6">
+                        <div class="routine-top">
+                            <span class="day-badge badge-weekend">เสาร์ / อาทิตย์</span>
+                            <span class="time-text">13:30–15:30 น.</span>
+                        </div>
+                        <p class="routine-desc">🎉 <strong>Weekend Live</strong> บางอาทิตย์ก็หนีไปวิ่งเล่น มีไรเดี๋ยวบอกใน <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener">สตอรี่ IG</a> นะ!</p>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- NOW: เรื่องที่สนใจช่วงนี้ + Playlist Links -->
+            <section class="card bento-now">
+                <div class="washi-tape tape-yellow" aria-hidden="true"></div>
+                <div class="card-head">
+                    <div class="card-title-group">
+                        <span class="icon-badge bg-honey"><i class="fa-solid fa-fire"></i></span>
+                        <div>
+                            <h2>ช่วงนี้แปมอินอะไรอยู่</h2>
+                            <p class="card-sub">กดเข้าไปส่องเพลย์ลิสต์ที่แปมเล่นไว้ได้เลย</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="now-compact-list">
+                    <a href="https://youtube.com/playlist?list=PLDMLLJwgN_xQ&si=0sYFY0JfXDbY463J" class="now-compact-item item-pokemon" target="_blank" rel="noopener">
+                        <span class="now-compact-emoji">🃏</span>
+                        <div class="now-compact-body">
+                            <div class="now-compact-top">
+                                <strong>Pokémon TCG</strong>
+                                <span class="playlist-pill"><i class="fa-solid fa-play"></i> เพลย์ลิสต์</span>
+                            </div>
+                            <p>ช่วงนี้ติดการ์ดโปเกมอน &amp; แวะยิมการ์ดสุดๆ</p>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    </a>
+
+                    <a href="https://youtube.com/playlist?list=PLa3Eh3tQ4fNQ&si=ph13O2R487RXRbB5" class="now-compact-item item-zelda" target="_blank" rel="noopener">
+                        <span class="now-compact-emoji">🗡️</span>
+                        <div class="now-compact-body">
+                            <div class="now-compact-top">
+                                <strong>The Legend of Zelda</strong>
+                                <span class="playlist-pill"><i class="fa-solid fa-play"></i> เพลย์ลิสต์</span>
+                            </div>
+                            <p>ผจญภัยป่วนๆ ในไลฟ์เช้า (มั่นหน้าก่อนโป๊ะทีหลัง!)</p>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    </a>
+                </div>
+
+                <div class="interest-chips">
+                    <span class="chip">#PokémonTCG</span>
+                    <span class="chip">#Zelda</span>
+                    <span class="chip">#Palampampamx</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- SOCIALS (FRIENDLY LIVING ROOM VIBE) -->
+        <section class="card">
+            <div class="card-head compact">
+                <div class="card-title-group">
+                    <span class="icon-badge bg-mint"><i class="fa-solid fa-compass"></i></span>
+                    <div>
+                        <h2>ตามแปมได้ที่ไหนบ้าง?</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="social-grid social-bento-5">
+                <a href="https://www.youtube.com/@palampampamx" class="social-tile tile-yt tile-featured tile-hero-yt" target="_blank" rel="noopener">
+                    <div class="tile-icon"><i class="fa-brands fa-youtube"></i></div>
+                    <div class="tile-content">
+                        <div class="tile-head">
+                            <span class="tile-name">YouTube</span>
+                            <span class="tile-tag">บ้านหลัก 🔴</span>
+                        </div>
+                        <p class="tile-desc">รวมคลิปเกม &amp; การ์ดโปเกมอน</p>
+                    </div>
+                    <span class="tile-go">แวะไปดูเลย <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+
+                <a href="https://discord.gg/ZNzc6kPbvH" class="social-tile tile-dc tile-featured" target="_blank" rel="noopener">
+                    <div class="tile-icon"><i class="fa-brands fa-discord"></i></div>
+                    <div class="tile-content">
+                        <div class="tile-head">
+                            <span class="tile-name">Discord</span>
+                            <span class="tile-tag">ห้องนั่งเล่น 🛋️</span>
+                        </div>
+                        <p class="tile-desc">Community นัดตี้ &amp; เม้าท์การ์ด</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                </a>
+
+                <a href="https://www.instagram.com/palampampamx/" class="social-tile tile-ig tile-featured" target="_blank" rel="noopener">
+                    <div class="tile-icon"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="tile-content">
+                        <div class="tile-head">
+                            <span class="tile-name">Instagram</span>
+                            <span class="tile-tag">Lifestyle ✨</span>
+                        </div>
+                        <p class="tile-desc">สตอรี่ชีวิตประจำวัน &amp; เผื่อหนีไปเที่ยว</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                </a>
+
+                <a href="https://www.tiktok.com/@palampampamx" class="social-tile tile-tt" target="_blank" rel="noopener">
+                    <div class="tile-icon"><i class="fa-brands fa-tiktok"></i></div>
+                    <div class="tile-content">
+                        <div class="tile-head">
+                            <span class="tile-name">TikTok</span>
+                            <span class="tile-tag">คลิปสั้น</span>
+                        </div>
+                        <p class="tile-desc">คลิปเม้าท์ฮาๆ &amp; ของที่ชอบใช้จริง</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                </a>
+
+                <a href="https://www.facebook.com/palampampamx" class="social-tile tile-fb" target="_blank" rel="noopener">
+                    <div class="tile-icon"><i class="fa-brands fa-facebook"></i></div>
+                    <div class="tile-content">
+                        <div class="tile-head">
+                            <span class="tile-name">Facebook Page</span>
+                            <span class="tile-tag">เพจ</span>
+                        </div>
+                        <p class="tile-desc">แปะตารางไลฟ์ &amp; คลิปสั้นชวนคุย</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- BENTO ROW 2: Q&A + SUPPORT + WORK CARD -->
+        <div class="bento-grid bento-qna-row" id="qna-section">
+            <!-- Q&A SECRET LETTERBOX -->
+            <section class="card bento-qna">
+                <div class="washi-tape tape-mint" aria-hidden="true"></div>
+                <div class="card-head compact">
+                    <div class="card-title-group">
+                        <span class="icon-badge bg-coral"><i class="fa-solid fa-envelope-open-text"></i></span>
+                        <div>
+                            <h2>Q&amp;A ตู้จดหมายลับ 💌</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="ask-box" id="qna-form">
+                    <div class="prompt-chips" id="qna-prompts">
+                        <button type="button" class="prompt-chip" data-topic="การ์ดโปเกมอน">🃏 การ์ดโปเกมอน</button>
+                        <button type="button" class="prompt-chip" data-topic="เกม / Zelda">🗡️ เกม / Zelda</button>
+                        <button type="button" class="prompt-chip" data-topic="โยนไอเดีย">💡 โยนไอเดีย</button>
+                        <button type="button" class="prompt-chip" data-topic="ฝากถึงแปมแปม">💛 ฝากถึงแปมแปม</button>
+                    </div>
+
+                    <textarea id="qna-input" class="qna-textarea" rows="3" placeholder="แอบพิมพ์คำถาม หรือเรื่องที่อยากฝากบอกแปมตรงนี้เลย..." required></textarea>
+
+                    <input type="text" id="qna-name" class="qna-name-input" placeholder="ชื่อเล่น (ไม่กรอกก็ได้จย้าาา)" maxlength="40">
+
+                    <button type="submit" class="btn btn-honey btn-full" id="qna-send-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>หย่อนจดหมาย 💌</span>
+                    </button>
+
+                    <div class="qna-receipt hidden" id="qna-receipt" role="status"></div>
+                </form>
+            </section>
+
+            <!-- SUPPORT + WORK CARD -->
+            <aside class="side-stack">
+                <section class="card support-box">
+                    <div class="card-head compact">
+                        <div class="card-title-group">
+                            <span class="icon-badge bg-honey"><i class="fa-solid fa-heart"></i></span>
+                            <div>
+                                <h2>สนับสนุนแปมแปม 💛</h2>
+                                <p class="card-sub">ส่งค่าขนมขึ้นจอตอนไลฟ์</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="https://easydonate.app/palamx" class="support-big-btn" target="_blank" rel="noopener">
+                        <div>
+                            <div class="sb-title">💛 EasyDonate</div>
+                            <div class="sb-sub">ค่าขนม · ค่านม · ค่าซองการ์ด</div>
+                        </div>
+                        <i class="fa-solid fa-heart"></i>
+                    </a>
+                </section>
+
+                <section class="card work-teaser-box">
+                    <div class="card-head compact">
+                        <div class="card-title-group">
+                            <span class="icon-badge bg-espresso"><i class="fa-solid fa-briefcase"></i></span>
+                            <div>
+                                <h2>ติดต่องาน / สปอนเซอร์</h2>
+                                <p class="card-sub">เกม · การ์ด · ไลฟ์สไตล์ · UGC</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="work-teaser-text">
+                        สนใจชวนไปรีวิว ถ่ายคลิปสั้น หรือเข้าไลฟ์สตรีม ทักมาคุยรายละเอียดและงบประมาณหลังบ้านกันได้เลยนะคะ
+                    </p>
+                    <div class="work-teaser-actions">
+                        <button type="button" class="btn btn-primary btn-full" id="open-work-modal-card">
+                            <i class="fa-solid fa-chart-simple"></i>
+                            <span>ดูสถิติช่อง &amp; ช่องทางติดต่อ</span>
+                        </button>
+                        <div class="work-mini-links">
+                            <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> DM IG @palampampamx</a>
+                            <a href="mailto:pretzelpampam@gmail.com"><i class="fa-solid fa-envelope"></i> pretzelpampam@gmail.com</a>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <footer class="site-footer">
+            <p>&copy; 2026 Palampampamx • ห้องนั่งเล่นแปมแปม 🛋️✨</p>
+        </footer>
+    </main>
+
+    <!-- WORK INQUIRY & STATS MODAL (No public prices — invite to DM/Email) -->
+    <div class="modal-backdrop" id="work-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="work-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <span class="mini-pill">FOR BRANDS &amp; CARD SHOPS</span>
+                    <h2 id="work-modal-title">💼 ติดต่องาน &amp; สถิติช่อง Palampampamx</h2>
+                </div>
+                <button type="button" class="modal-close" id="close-work-modal" aria-label="ปิดหน้าต่าง">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Follower Snapshot -->
+                <div class="stats-strip">
+                    <div class="stat-pill"><span>TikTok</span><strong>15.5K</strong></div>
+                    <div class="stat-pill"><span>Instagram</span><strong>4.3K</strong></div>
+                    <div class="stat-pill"><span>Facebook</span><strong>3.0K</strong></div>
+                    <div class="stat-pill"><span>YouTube</span><strong>1.49K</strong></div>
+                </div>
+
+                <!-- Collaboration Scope (No fixed prices) -->
+                <div class="rate-block">
+                    <h3>✨ รูปแบบงานที่เปิดรับร่วมงาน</h3>
+                    <div class="single-grid">
+                        <div class="single-item"><span>📱 Short Video (TT / Reels / Shorts)</span></div>
+                        <div class="single-item"><span>📸 IG Photo Post / Carousel</span></div>
+                        <div class="single-item"><span>🔴 YouTube Live Tie-in / Dedicated</span></div>
+                        <div class="single-item"><span>🎬 รีวิว / ป้ายยา / งานถ่าย UGC</span></div>
+                    </div>
+                </div>
+
+                <div class="negotiate-note">
+                    <i class="fa-regular fa-comments"></i>
+                    <div>
+                        <strong>สนใจร่วมงานหรือสอบถามเรทการ์ด</strong>
+                        <p>สามารถทักมาคุยรายละเอียดแคมเปญ ช่วงเวลา หรือแจ้งงบประมาณที่ตั้งไว้หลังบ้านได้เลย ยินดีจัดแพ็กเกจให้เหมาะกับแบรนด์นะคะ 🙏🏻✨</p>
+                    </div>
+                </div>
+
+                <div class="modal-contact-bar">
+                    <a href="https://www.instagram.com/palampampamx/" class="btn btn-primary" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-instagram"></i>
+                        <span>ทัก DM IG @palampampamx</span>
+                    </a>
+                    <a href="mailto:pretzelpampam@gmail.com" class="btn btn-honey">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>ส่งเมล: pretzelpampam@gmail.com</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
