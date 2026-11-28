@@ -6,24 +6,39 @@ const LIVE_TRACKER_CONFIG = {
     channelId: 'UCxkUdaWSjlfXAzycTmIYqmw',
     defaultChannelUrl: 'https://www.youtube.com/@palampampamx',
     // ใส่ URL ของ Cloudflare Worker (จาก youtube-live-worker.js) เพื่อเช็ก YouTube Live อัตโนมัติแบบ Real-time
+    // เช่น 'https://palamx-hub.yourname.workers.dev' (ถ้าระบุไว้ Q&A จะส่งเข้า /qna ของ Worker นี้ให้อัตโนมัติด้วย)
     workerUrl: '',
 };
 
 const POLAROID_GAME_TAG = {
-    // ป้ายเกมมุมรูปโพลารอยด์ตอนยังไม่ไลฟ์ (ถ้าไลฟ์ YouTube อยู่จะจับชื่อเกมจากหัวข้อไลฟ์ให้อัตโนมัติ)
+    // ป้ายเกมมุมรูปโพลารอยด์ตอนยังไม่ไลฟ์ (ถ้าไลฟ์ YouTube อยู่จะจับชื่อเกมจาก YouTube หรือหัวข้อไลฟ์ให้อัตโนมัติ)
     defaultTag: 'Zelda 🎮',
     keywords: [
         { match: /zelda|เซลด้า/i, label: 'Zelda 🎮' },
-        { match: /pok[eé]mon|ptcg|tcg|การ์ด/i, label: 'Pokémon TCG 🃏' },
+        { match: /pok[eé]mon.*(tcg|pocket|card|การ์ด)|ptcg|\btcg\b|การ์ด/i, label: 'Pokémon TCG 🃏' },
+        { match: /pok[eé]mon|โปเกมอน/i, label: 'Pokémon 🐾' },
+        { match: /monster\s*hunter|mhw|mhr|mh\s*wilds|มอนฮัน/i, label: 'Monster Hunter ⚔️' },
+        { match: /mario\s*kart|มาริโอ้/i, label: 'Mario Kart 🏎️' },
+        { match: /valorant/i, label: 'Valorant 🎯' },
+        { match: /minecraft/i, label: 'Minecraft 🧱' },
+        { match: /genshin|honkai|star\s*rail|zenless/i, label: 'HoYoverse ✨' },
         { match: /chat|เม้าท์|คุย/i, label: 'Just Chatting 💬' },
     ],
 };
 
 const QNA_CONFIG = {
-    // ใส่ URL รับข้อมูลแบบเงียบหลังบ้าน (เช่น Google Apps Script Web App ลง Sheet, Formspree, หรือ Cloudflare Worker ลง Notion Idea Inbox)
-    // คนส่งจะอยู่หน้าเว็บเดิมแบบ Anonymous 100% ไม่เด้งไปแอปอื่น
+    // ใส่ URL รับข้อมูลแบบเงียบหลังบ้านแยกต่างหากได้ (หรือปล่อยว่างไว้ ถ้าใส่ LIVE_TRACKER_CONFIG.workerUrl แล้วจะยิงเข้า Worker /qna ให้อัตโนมัติ)
     endpointUrl: '',
 };
+
+function getQnaEndpointUrl() {
+    if (QNA_CONFIG.endpointUrl) return QNA_CONFIG.endpointUrl;
+    if (LIVE_TRACKER_CONFIG.workerUrl) {
+        const base = LIVE_TRACKER_CONFIG.workerUrl.replace(/\/+$/, '').replace(/\/live$/, '');
+        return `${base}/qna`;
+    }
+    return '';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     const statusPill = document.getElementById('live-status-pill');
@@ -34,20 +49,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const avatarTrigger = document.getElementById('avatar-trigger');
     const toastEl = document.getElementById('toast');
 
-    function updatePolaroidGameTag(liveTitle) {
+    function updatePolaroidGameTag(liveTitle, liveGame, isLive = false) {
         if (!polaroidGameTag) return;
-        if (liveTitle) {
-            const matched = POLAROID_GAME_TAG.keywords.find((k) => k.match.test(liveTitle));
-            if (matched) {
-                polaroidGameTag.textContent = matched.label;
+        if (isLive) {
+            const haystack = `${liveGame || ''} ${liveTitle || ''}`.trim();
+            if (haystack) {
+                const matched = POLAROID_GAME_TAG.keywords.find((k) => k.match.test(haystack));
+                if (matched) {
+                    polaroidGameTag.textContent = matched.label;
+                    return;
+                }
+            }
+            if (liveGame) {
+                polaroidGameTag.textContent = `${liveGame} 🎮`;
                 return;
             }
+            polaroidGameTag.textContent = 'LIVE 🔴';
+            return;
         }
         polaroidGameTag.textContent = POLAROID_GAME_TAG.defaultTag;
     }
 
     let manualLivePreview = false;
-    let detectedLive = { isLive: false, streamUrl: null, title: null };
+    let detectedLive = { isLive: false, streamUrl: null, title: null, game: null };
 
     function showToast(msg) {
         if (!toastEl) return;
@@ -109,18 +133,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const titleHint = detectedLive.title ? ` — ${detectedLive.title}` : '';
                 statusText.textContent = `🔴 LIVE NOW บน YouTube! แวะมาคุยกันเร็ว${titleHint}`;
                 applyLiveButtonState(true, detectedLive.streamUrl);
-                updatePolaroidGameTag(detectedLive.title);
+                updatePolaroidGameTag(detectedLive.title, detectedLive.game, true);
             } else {
                 statusText.textContent = '🔴 LIVE NOW บน YouTube! (ตัวอย่างตอนกำลังไลฟ์)';
                 applyLiveButtonState(true, null);
-                updatePolaroidGameTag(null);
+                updatePolaroidGameTag(null, null, true);
             }
             return;
         }
 
         statusPill.classList.remove('is-live');
         applyLiveButtonState(false, null);
-        updatePolaroidGameTag(null);
+        updatePolaroidGameTag(null, null, false);
 
         if (day === 1 || day === 3) {
             if (timeNum >= 600 && timeNum <= 750) {
@@ -151,8 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
     async function checkYouTubeLive() {
         if (!LIVE_TRACKER_CONFIG.workerUrl) return;
         try {
-            const sep = LIVE_TRACKER_CONFIG.workerUrl.includes('?') ? '&' : '?';
-            const url = `${LIVE_TRACKER_CONFIG.workerUrl}${sep}channel=${encodeURIComponent(LIVE_TRACKER_CONFIG.channelId)}`;
+            const base = LIVE_TRACKER_CONFIG.workerUrl.replace(/\/+$/, '');
+            const liveEndpoint = base.includes('?') ? base : `${base}/live`;
+            const sep = liveEndpoint.includes('?') ? '&' : '?';
+            const url = `${liveEndpoint}${sep}channel=${encodeURIComponent(LIVE_TRACKER_CONFIG.channelId)}`;
             const res = await fetch(url, { cache: 'no-store' });
             if (!res.ok) return;
             const data = await res.json();
@@ -160,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isLive: Boolean(data.isLive),
                 streamUrl: data.streamUrl || null,
                 title: data.title || null,
+                game: data.game || null,
             };
             updateDailyStatus();
         } catch {
@@ -174,7 +201,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setInterval(checkYouTubeLive, 60000);
     }
 
-    if (avatarTrigger) {
+    if (avatarTrigger && new URLSearchParams(window.location.search).get('preview') === '1') {
+        avatarTrigger.title = 'คลิกเพื่อลองสลับดูตัวอย่างสถานะ LIVE';
         avatarTrigger.addEventListener('click', () => {
             manualLivePreview = !manualLivePreview;
             updateDailyStatus();
@@ -222,11 +250,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 createdAt: new Date().toISOString(),
             };
 
-            if (QNA_CONFIG.endpointUrl) {
+            const qnaEndpoint = getQnaEndpointUrl();
+            if (qnaEndpoint) {
                 if (qnaSendBtn) qnaSendBtn.disabled = true;
                 try {
-                    const isGas = QNA_CONFIG.endpointUrl.includes('script.google.com');
-                    const res = await fetch(QNA_CONFIG.endpointUrl, {
+                    const isGas = qnaEndpoint.includes('script.google.com');
+                    const res = await fetch(qnaEndpoint, {
                         method: 'POST',
                         headers: isGas
                             ? { 'Content-Type': 'text/plain;charset=utf-8' }
