@@ -7,7 +7,7 @@ const LIVE_TRACKER_CONFIG = {
     defaultChannelUrl: 'https://www.youtube.com/@palampampamx',
     // ใส่ URL ของ Cloudflare Worker (จาก youtube-live-worker.js) เพื่อเช็ก YouTube Live อัตโนมัติแบบ Real-time
     // เช่น 'https://palamx-hub.yourname.workers.dev' (ถ้าระบุไว้ Q&A จะส่งเข้า /qna ของ Worker นี้ให้อัตโนมัติด้วย)
-    workerUrl: '',
+    workerUrl: 'https://palamx-hub.palamx.workers.dev',
 };
 
 const POLAROID_GAME_TAG = {
