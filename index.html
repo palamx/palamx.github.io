@@ -5,34 +5,73 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Palampampamx | ห้องนั่งเล่นแปมแปม 🛋️✨</title>
     <meta name="description" content="แปมแปม (Palampampamx) — เกม การ์ด &amp; ไลฟ์สไตล์สุดป่วน 🎮🃏✨ แวะมานั่งเล่น เช็กตารางไลฟ์ และตามทุกช่องทางได้ที่นี่">
+    <meta name="theme-color" content="#FAF0D7">
+    <link rel="canonical" href="https://palamx.github.io/">
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
     <meta property="og:title" content="Palampampamx | ห้องนั่งเล่นแปมแปม 🛋️✨">
     <meta property="og:description" content="เกม การ์ด &amp; ไลฟ์สไตล์สุดป่วน 🎮🃏✨ แวะมานั่งเล่นคุยกันในไลฟ์ได้น้า">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://palamx.github.io/">
-    <meta property="og:image" content="https://palamx.github.io/avatar.jpg">
+    <meta property="og:image" content="https://palamx.github.io/og-cover.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Palampampamx — ห้องนั่งเล่นแปมแปม">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Palampampamx | ห้องนั่งเล่นแปมแปม 🛋️✨">
+    <meta name="twitter:description" content="เกม การ์ด &amp; ไลฟ์สไตล์สุดป่วน 🎮🃏✨ แวะมานั่งเล่นคุยกันในไลฟ์ได้น้า">
+    <meta name="twitter:image" content="https://palamx.github.io/og-cover.jpg">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
+    <!-- Inline SVG Icon Sprite (replaces 102KB Font Awesome CSS + 3 webfont files) -->
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <symbol id="ic-youtube" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></symbol>
+        <symbol id="ic-discord" viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3a13.7 13.7 0 0 0-.6 1.3 18.3 18.3 0 0 0-5.6 0A13.7 13.7 0 0 0 8.6 3a19.8 19.8 0 0 0-4.9 1.5C.6 9.1-.3 13.7.2 18.2a19.9 19.9 0 0 0 6 3 14.6 14.6 0 0 0 1.3-2.1c-.7-.3-1.4-.6-2-1 .2-.1.3-.3.5-.4a14.2 14.2 0 0 0 12 0c.2.1.3.3.5.4-.6.4-1.3.7-2 1 .4.8.8 1.5 1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.8zM8 15.5c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></symbol>
+        <symbol id="ic-instagram" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2a3.9 3.9 0 0 1-2.3 2.3c-.4.2-1.1.4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 0 1-2.3-2.3c-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0-2.2C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4 .6c-.8.3-1.5.7-2.2 1.4A6 6 0 0 0 .6 4.2C.3 5 .1 5.9.1 7.2 0 8.5 0 8.9 0 12.2s0 3.7.1 5c0 1.3.2 2.2.5 3 .3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 3 .5 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3 0 2.2-.2 3-.5a6 6 0 0 0 3.6-3.6c.3-.8.5-1.7.5-3 .1-1.3.1-1.7.1-5s0-3.7-.1-5c0-1.3-.2-2.2-.5-3a6 6 0 0 0-3.6-3.6c-.8-.3-1.7-.5-3-.5C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></symbol>
+        <symbol id="ic-tiktok" viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.3V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.9a8.2 8.2 0 0 0 4.9 1.6V7.1c-.4 0-.8-.2-1.1-.4z"/></symbol>
+        <symbol id="ic-facebook" viewBox="0 0 24 24"><path d="M24 12.1C24 5.4 18.6 0 12 0S0 5.4 0 12.1C0 18 4.4 23 10.1 24v-8.4H7.1v-3.5h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9v2.2h3.3l-.5 3.5h-2.8V24C19.6 23 24 18 24 12.1z"/></symbol>
+        <symbol id="ic-comment" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 2 .9 3.8 2.4 5.2-.2 1.4-.9 2.8-1.7 3.7a.5.5 0 0 0 .4.8c2-.1 3.9-.8 5.2-1.6 1.2.4 2.4.6 3.7.6 5.5 0 10-3.6 10-8s-4.5-8.7-10-8.7zm-4 9.2a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></symbol>
+        <symbol id="ic-briefcase" viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v4h8v-1h4v1h8V8a2 2 0 0 0-2-2h-3V5a2 2 0 0 0-2-2H9zm0 3V5h6v1H9zm5 8v1h-4v-1H2v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5h-8z"/></symbol>
+        <symbol id="ic-couch" viewBox="0 0 24 24"><path d="M5 6a3 3 0 0 0-3 3v2.2A2.5 2.5 0 0 1 4 13.6V16h16v-2.4a2.5 2.5 0 0 1 2-2.4V9a3 3 0 0 0-3-3H5zm-3 7.6V18a2 2 0 0 0 2 2v1h2v-1h12v1h2v-1a2 2 0 0 0 2-2v-4.4a1 1 0 0 0-1 1V17H3v-2.4a1 1 0 0 0-1-1z"/></symbol>
+        <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 21.4l-1.5-1.3C5.4 15.4 2 12.3 2 8.5A5.4 5.4 0 0 1 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3 5.4 5.4 0 0 1 22 8.5c0 3.8-3.4 6.9-8.5 11.6L12 21.4z"/></symbol>
+        <symbol id="ic-calendar" viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 7H5v11h14V9zm-3.3 3.3l1.4 1.4-5.8 5.8-3.5-3.5 1.4-1.4 2.1 2.1 4.4-4.4z"/></symbol>
+        <symbol id="ic-fire" viewBox="0 0 24 24"><path d="M13.5 1.5s.7 2.6-.9 4.8c-1.4 1.9-3.6 2.8-4.4 5.2-.6 1.8-.1 3.7 1.2 5-.4-1.5.1-3.1 1.4-4.1-.1 1.8.9 3.2 2.4 3.4 1.8.2 3.3-1.2 3.5-3 .1-.9-.2-1.8-.6-2.5 2.4 1.3 3.9 4 3.6 6.8A7.8 7.8 0 0 1 12 23a7.8 7.8 0 0 1-7.8-7.8c0-3.7 2.3-6.8 4.8-9.2 1.6-1.6 3.3-3 4.5-4.5z"/></symbol>
+        <symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+        <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+        <symbol id="ic-compass" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 5.8l-2.6 6.6-6.6 2.6 2.6-6.6 6.6-2.6zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></symbol>
+        <symbol id="ic-letter" viewBox="0 0 24 24"><path d="M12 1.8L2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8L12 1.8zm0 2.4L19.4 9 12 13.8 4.6 9 12 4.2zM4 11l8 5.2L20 11v9H4v-9z"/></symbol>
+        <symbol id="ic-send" viewBox="0 0 24 24"><path d="M2.1 21L23 12 2.1 3 2 10l15 2-15 2z"/></symbol>
+        <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 13h4v7H4v-7zm6-6h4v13h-4V7zm6-4h4v17h-4V3z"/></symbol>
+        <symbol id="ic-envelope" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V6H4zm16 12V8.9l-8 5-8-5V18h16z"/></symbol>
+        <symbol id="ic-xmark" viewBox="0 0 24 24"><path d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3 10.6 10.6 16.9 4.3z"/></symbol>
+        <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v13h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></symbol>
+    </svg>
+
     <!-- Top Sticky Strip -->
-    <div class="top-strip">
+    <header class="top-strip">
         <div class="strip-inner">
             <span class="kingdom-tag">🛋️ ห้องนั่งเล่นแปมแปม</span>
-            <div class="strip-actions">
+            <nav class="strip-actions" aria-label="ทางลัดด่วน">
                 <a href="#qna-section" class="strip-btn">
-                    <i class="fa-regular fa-comment-dots"></i>
+                    <svg class="ic" aria-hidden="true"><use href="#ic-comment"></use></svg>
                     <span>ฝากคำถาม</span>
                 </a>
                 <button type="button" class="strip-btn strip-btn-accent" id="open-work-modal">
-                    <i class="fa-solid fa-briefcase"></i>
+                    <svg class="ic" aria-hidden="true"><use href="#ic-briefcase"></use></svg>
                     <span>ติดต่องาน</span>
                 </button>
-            </div>
+            </nav>
         </div>
-    </div>
+    </header>
 
     <main class="page-wrap">
         <!-- HERO BENTO CARD -->
@@ -48,9 +87,12 @@
                 <div class="polaroid-wrap">
                     <div class="polaroid-top-label">PALAM + LIVE</div>
                     <div class="polaroid-frame" id="avatar-trigger">
-                        <img src="avatar.jpg" alt="แปมแปม Palampampamx" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="avatar-fallback" style="display:none;">
-                            <i class="fa-solid fa-couch"></i>
+                        <picture>
+                            <source srcset="avatar.webp" type="image/webp">
+                            <img src="avatar.jpg" alt="แปมแปม Palampampamx" id="avatar-img" width="440" height="587" fetchpriority="high" decoding="async">
+                        </picture>
+                        <div class="avatar-fallback" id="avatar-fallback" hidden>
+                            <svg class="ic" aria-hidden="true"><use href="#ic-couch"></use></svg>
                         </div>
                     </div>
                     <div class="polaroid-footer">@palampampamx</div>
@@ -60,7 +102,7 @@
                 <!-- Hero Info & Dynamic Live Status -->
                 <div class="hero-info">
                     <div class="status-row">
-                        <div class="mood-pill" id="live-status-pill">
+                        <div class="mood-pill" id="live-status-pill" role="status" aria-live="polite">
                             <span class="status-dot" id="status-dot"></span>
                             <span id="status-text">กำลังแอบส่อง YouTube แป๊บน้า...</span>
                         </div>
@@ -78,12 +120,12 @@
                     </p>
 
                     <div class="hero-ctas">
-                        <a href="https://www.youtube.com/@palampampamx" class="btn btn-primary" id="hero-yt-btn" target="_blank" rel="noopener">
-                            <i class="fa-brands fa-youtube"></i>
+                        <a href="https://www.youtube.com/@palampampamx" class="btn btn-primary" id="hero-yt-btn" target="_blank" rel="noopener noreferrer">
+                            <svg class="ic" aria-hidden="true"><use href="#ic-youtube"></use></svg>
                             <span id="hero-yt-label">แวะไปบ้านหลัก (YouTube)</span>
                         </a>
-                        <a href="https://easydonate.app/palamx" class="btn btn-honey" target="_blank" rel="noopener">
-                            <i class="fa-solid fa-heart"></i>
+                        <a href="https://easydonate.app/palamx" class="btn btn-honey" target="_blank" rel="noopener noreferrer">
+                            <svg class="ic" aria-hidden="true"><use href="#ic-heart"></use></svg>
                             <span>สนับสนุนแปมแปม 💛</span>
                         </a>
                     </div>
@@ -98,7 +140,7 @@
                 <div class="washi-tape tape-coral" aria-hidden="true"></div>
                 <div class="card-head">
                     <div class="card-title-group">
-                        <span class="icon-badge bg-coral"><i class="fa-regular fa-calendar-check"></i></span>
+                        <span class="icon-badge bg-coral"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"></use></svg></span>
                         <div>
                             <h2>ตารางไลฟ์ YouTube</h2>
                             <p class="card-sub">แวะมานั่งคุยกันตามเวลาประมาณนี้น้า</p>
@@ -120,7 +162,7 @@
                             <span class="day-badge badge-weekend">เสาร์ / อาทิตย์</span>
                             <span class="time-text">13:30–15:30 น.</span>
                         </div>
-                        <p class="routine-desc">🎉 <strong>Weekend Live</strong> บางอาทิตย์ก็หนีไปวิ่งเล่น มีไรเดี๋ยวบอกใน <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener">สตอรี่ IG</a> นะ!</p>
+                        <p class="routine-desc">🎉 <strong>Weekend Live</strong> บางอาทิตย์ก็หนีไปวิ่งเล่น มีไรเดี๋ยวบอกใน <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener noreferrer">สตอรี่ IG</a> นะ!</p>
                     </li>
                 </ul>
             </section>
@@ -130,7 +172,7 @@
                 <div class="washi-tape tape-yellow" aria-hidden="true"></div>
                 <div class="card-head">
                     <div class="card-title-group">
-                        <span class="icon-badge bg-honey"><i class="fa-solid fa-fire"></i></span>
+                        <span class="icon-badge bg-honey"><svg class="ic" aria-hidden="true"><use href="#ic-fire"></use></svg></span>
                         <div>
                             <h2>ช่วงนี้แปมอินอะไรอยู่</h2>
                             <p class="card-sub">กดเข้าไปส่องเพลย์ลิสต์ที่แปมเล่นไว้ได้เลย</p>
@@ -139,28 +181,28 @@
                 </div>
 
                 <div class="now-compact-list">
-                    <a href="https://youtube.com/playlist?list=PLDMLLJwgN_xQ&si=0sYFY0JfXDbY463J" class="now-compact-item item-pokemon" target="_blank" rel="noopener">
-                        <span class="now-compact-emoji">🃏</span>
+                    <a href="https://www.youtube.com/playlist?list=PLDMLLJwgN_xQ" class="now-compact-item item-pokemon" target="_blank" rel="noopener noreferrer">
+                        <span class="now-compact-emoji" aria-hidden="true">🃏</span>
                         <div class="now-compact-body">
                             <div class="now-compact-top">
                                 <strong>Pokémon TCG</strong>
-                                <span class="playlist-pill"><i class="fa-solid fa-play"></i> เพลย์ลิสต์</span>
+                                <span class="playlist-pill"><svg class="ic" aria-hidden="true"><use href="#ic-play"></use></svg> เพลย์ลิสต์</span>
                             </div>
                             <p>ช่วงนี้ติดการ์ดโปเกมอน &amp; แวะยิมการ์ดสุดๆ</p>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                        <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                     </a>
 
-                    <a href="https://youtube.com/playlist?list=PLa3Eh3tQ4fNQ&si=ph13O2R487RXRbB5" class="now-compact-item item-zelda" target="_blank" rel="noopener">
-                        <span class="now-compact-emoji">🗡️</span>
+                    <a href="https://www.youtube.com/playlist?list=PLa3Eh3tQ4fNQ" class="now-compact-item item-zelda" target="_blank" rel="noopener noreferrer">
+                        <span class="now-compact-emoji" aria-hidden="true">🗡️</span>
                         <div class="now-compact-body">
                             <div class="now-compact-top">
                                 <strong>The Legend of Zelda</strong>
-                                <span class="playlist-pill"><i class="fa-solid fa-play"></i> เพลย์ลิสต์</span>
+                                <span class="playlist-pill"><svg class="ic" aria-hidden="true"><use href="#ic-play"></use></svg> เพลย์ลิสต์</span>
                             </div>
                             <p>ผจญภัยป่วนๆ ในไลฟ์เช้า (มั่นหน้าก่อนโป๊ะทีหลัง!)</p>
                         </div>
-                        <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                        <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                     </a>
                 </div>
 
@@ -176,7 +218,7 @@
         <section class="card">
             <div class="card-head compact">
                 <div class="card-title-group">
-                    <span class="icon-badge bg-mint"><i class="fa-solid fa-compass"></i></span>
+                    <span class="icon-badge bg-mint"><svg class="ic" aria-hidden="true"><use href="#ic-compass"></use></svg></span>
                     <div>
                         <h2>ตามแปมได้ที่ไหนบ้าง?</h2>
                     </div>
@@ -184,8 +226,8 @@
             </div>
 
             <div class="social-grid social-bento-5">
-                <a href="https://www.youtube.com/@palampampamx" class="social-tile tile-yt tile-featured tile-hero-yt" target="_blank" rel="noopener">
-                    <div class="tile-icon"><i class="fa-brands fa-youtube"></i></div>
+                <a href="https://www.youtube.com/@palampampamx" class="social-tile tile-yt tile-featured tile-hero-yt" target="_blank" rel="noopener noreferrer">
+                    <div class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-youtube"></use></svg></div>
                     <div class="tile-content">
                         <div class="tile-head">
                             <span class="tile-name">YouTube</span>
@@ -193,11 +235,11 @@
                         </div>
                         <p class="tile-desc">รวมคลิปเกม &amp; การ์ดโปเกมอน</p>
                     </div>
-                    <span class="tile-go">แวะไปดูเลย <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                    <span class="tile-go">แวะไปดูเลย <svg class="ic" aria-hidden="true"><use href="#ic-ext"></use></svg></span>
                 </a>
 
-                <a href="https://discord.gg/ZNzc6kPbvH" class="social-tile tile-dc tile-featured" target="_blank" rel="noopener">
-                    <div class="tile-icon"><i class="fa-brands fa-discord"></i></div>
+                <a href="https://discord.gg/ZNzc6kPbvH" class="social-tile tile-dc tile-featured" target="_blank" rel="noopener noreferrer">
+                    <div class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-discord"></use></svg></div>
                     <div class="tile-content">
                         <div class="tile-head">
                             <span class="tile-name">Discord</span>
@@ -205,11 +247,11 @@
                         </div>
                         <p class="tile-desc">Community นัดตี้ &amp; เม้าท์การ์ด</p>
                     </div>
-                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                 </a>
 
-                <a href="https://www.instagram.com/palampampamx/" class="social-tile tile-ig tile-featured" target="_blank" rel="noopener">
-                    <div class="tile-icon"><i class="fa-brands fa-instagram"></i></div>
+                <a href="https://www.instagram.com/palampampamx/" class="social-tile tile-ig tile-featured" target="_blank" rel="noopener noreferrer">
+                    <div class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-instagram"></use></svg></div>
                     <div class="tile-content">
                         <div class="tile-head">
                             <span class="tile-name">Instagram</span>
@@ -217,11 +259,11 @@
                         </div>
                         <p class="tile-desc">สตอรี่ชีวิตประจำวัน &amp; เผื่อหนีไปเที่ยว</p>
                     </div>
-                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                 </a>
 
-                <a href="https://www.tiktok.com/@palampampamx" class="social-tile tile-tt" target="_blank" rel="noopener">
-                    <div class="tile-icon"><i class="fa-brands fa-tiktok"></i></div>
+                <a href="https://www.tiktok.com/@palampampamx" class="social-tile tile-tt" target="_blank" rel="noopener noreferrer">
+                    <div class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-tiktok"></use></svg></div>
                     <div class="tile-content">
                         <div class="tile-head">
                             <span class="tile-name">TikTok</span>
@@ -229,11 +271,11 @@
                         </div>
                         <p class="tile-desc">คลิปเม้าท์ฮาๆ &amp; ของที่ชอบใช้จริง</p>
                     </div>
-                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                 </a>
 
-                <a href="https://www.facebook.com/palampampamx" class="social-tile tile-fb" target="_blank" rel="noopener">
-                    <div class="tile-icon"><i class="fa-brands fa-facebook"></i></div>
+                <a href="https://www.facebook.com/palampampamx" class="social-tile tile-fb" target="_blank" rel="noopener noreferrer">
+                    <div class="tile-icon"><svg class="ic" aria-hidden="true"><use href="#ic-facebook"></use></svg></div>
                     <div class="tile-content">
                         <div class="tile-head">
                             <span class="tile-name">Facebook Page</span>
@@ -241,7 +283,7 @@
                         </div>
                         <p class="tile-desc">แปะตารางไลฟ์ &amp; คลิปสั้นชวนคุย</p>
                     </div>
-                    <i class="fa-solid fa-arrow-up-right-from-square tile-arrow"></i>
+                    <svg class="ic tile-arrow" aria-hidden="true"><use href="#ic-ext"></use></svg>
                 </a>
             </div>
         </section>
@@ -253,7 +295,7 @@
                 <div class="washi-tape tape-mint" aria-hidden="true"></div>
                 <div class="card-head compact">
                     <div class="card-title-group">
-                        <span class="icon-badge bg-coral"><i class="fa-solid fa-envelope-open-text"></i></span>
+                        <span class="icon-badge bg-coral"><svg class="ic" aria-hidden="true"><use href="#ic-letter"></use></svg></span>
                         <div>
                             <h2>Q&amp;A ตู้จดหมายลับ 💌</h2>
                         </div>
@@ -261,23 +303,30 @@
                 </div>
 
                 <form class="ask-box" id="qna-form">
-                    <div class="prompt-chips" id="qna-prompts">
-                        <button type="button" class="prompt-chip" data-topic="การ์ดโปเกมอน">🃏 การ์ดโปเกมอน</button>
-                        <button type="button" class="prompt-chip" data-topic="เกม / Zelda">🗡️ เกม / Zelda</button>
-                        <button type="button" class="prompt-chip" data-topic="โยนไอเดีย">💡 โยนไอเดีย</button>
-                        <button type="button" class="prompt-chip" data-topic="ฝากถึงแปมแปม">💛 ฝากถึงแปมแปม</button>
+                    <div class="prompt-chips" id="qna-prompts" role="group" aria-label="เลือกหมวดหมู่ข้อความ">
+                        <button type="button" class="prompt-chip" data-topic="การ์ดโปเกมอน" aria-pressed="false">🃏 การ์ดโปเกมอน</button>
+                        <button type="button" class="prompt-chip" data-topic="เกม / Zelda" aria-pressed="false">🗡️ เกม / Zelda</button>
+                        <button type="button" class="prompt-chip" data-topic="โยนไอเดีย" aria-pressed="false">💡 โยนไอเดีย</button>
+                        <button type="button" class="prompt-chip" data-topic="ฝากถึงแปมแปม" aria-pressed="false">💛 ฝากถึงแปมแปม</button>
                     </div>
 
-                    <textarea id="qna-input" class="qna-textarea" rows="3" placeholder="แอบพิมพ์คำถาม หรือเรื่องที่อยากฝากบอกแปมตรงนี้เลย..." required></textarea>
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="qna-website">Website</label>
+                        <input type="text" id="qna-website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
 
+                    <label class="sr-only" for="qna-input">คำถามหรือข้อความที่อยากฝากบอกแปม</label>
+                    <textarea id="qna-input" class="qna-textarea" rows="3" maxlength="2000" placeholder="แอบพิมพ์คำถาม หรือเรื่องที่อยากฝากบอกแปมตรงนี้เลย..." required></textarea>
+
+                    <label class="sr-only" for="qna-name">ชื่อเล่น (ไม่บังคับ)</label>
                     <input type="text" id="qna-name" class="qna-name-input" placeholder="ชื่อเล่น (ไม่กรอกก็ได้จย้าาา)" maxlength="40">
 
                     <button type="submit" class="btn btn-honey btn-full" id="qna-send-btn">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        <span>หย่อนจดหมาย 💌</span>
+                        <svg class="ic" aria-hidden="true"><use href="#ic-send"></use></svg>
+                        <span id="qna-send-label">หย่อนจดหมาย 💌</span>
                     </button>
 
-                    <div class="qna-receipt hidden" id="qna-receipt" role="status"></div>
+                    <div class="qna-receipt hidden" id="qna-receipt" role="status" aria-live="polite"></div>
                 </form>
             </section>
 
@@ -286,7 +335,7 @@
                 <section class="card support-box">
                     <div class="card-head compact">
                         <div class="card-title-group">
-                            <span class="icon-badge bg-honey"><i class="fa-solid fa-heart"></i></span>
+                            <span class="icon-badge bg-honey"><svg class="ic" aria-hidden="true"><use href="#ic-heart"></use></svg></span>
                             <div>
                                 <h2>สนับสนุนแปมแปม 💛</h2>
                                 <p class="card-sub">ส่งค่าขนมขึ้นจอตอนไลฟ์</p>
@@ -294,19 +343,19 @@
                         </div>
                     </div>
 
-                    <a href="https://easydonate.app/palamx" class="support-big-btn" target="_blank" rel="noopener">
+                    <a href="https://easydonate.app/palamx" class="support-big-btn" target="_blank" rel="noopener noreferrer">
                         <div>
                             <div class="sb-title">💛 EasyDonate</div>
                             <div class="sb-sub">ค่าขนม · ค่านม · ค่าซองการ์ด</div>
                         </div>
-                        <i class="fa-solid fa-heart"></i>
+                        <svg class="ic support-heart" aria-hidden="true"><use href="#ic-heart"></use></svg>
                     </a>
                 </section>
 
                 <section class="card work-teaser-box">
                     <div class="card-head compact">
                         <div class="card-title-group">
-                            <span class="icon-badge bg-espresso"><i class="fa-solid fa-briefcase"></i></span>
+                            <span class="icon-badge bg-espresso"><svg class="ic" aria-hidden="true"><use href="#ic-briefcase"></use></svg></span>
                             <div>
                                 <h2>ติดต่องาน / สปอนเซอร์</h2>
                                 <p class="card-sub">เกม · การ์ด · ไลฟ์สไตล์ · UGC</p>
@@ -318,12 +367,18 @@
                     </p>
                     <div class="work-teaser-actions">
                         <button type="button" class="btn btn-primary btn-full" id="open-work-modal-card">
-                            <i class="fa-solid fa-chart-simple"></i>
+                            <svg class="ic" aria-hidden="true"><use href="#ic-chart"></use></svg>
                             <span>ดูสถิติช่อง &amp; ช่องทางติดต่อ</span>
                         </button>
                         <div class="work-mini-links">
-                            <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> DM IG @palampampamx</a>
-                            <a href="mailto:pretzelpampam@gmail.com"><i class="fa-solid fa-envelope"></i> pretzelpampam@gmail.com</a>
+                            <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#ic-instagram"></use></svg> DM IG @palampampamx</a>
+                            <div class="email-inline-row">
+                                <a href="mailto:pretzelpampam@gmail.com"><svg class="ic" aria-hidden="true"><use href="#ic-envelope"></use></svg> pretzelpampam@gmail.com</a>
+                                <button type="button" class="copy-email-pill" data-copy-email="pretzelpampam@gmail.com" aria-label="คัดลอกอีเมล pretzelpampam@gmail.com">
+                                    <svg class="ic" aria-hidden="true"><use href="#ic-copy"></use></svg>
+                                    <span>คัดลอก</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -344,7 +399,7 @@
                     <h2 id="work-modal-title">💼 ติดต่องาน &amp; สถิติช่อง Palampampamx</h2>
                 </div>
                 <button type="button" class="modal-close" id="close-work-modal" aria-label="ปิดหน้าต่าง">
-                    <i class="fa-solid fa-xmark"></i>
+                    <svg class="ic" aria-hidden="true"><use href="#ic-xmark"></use></svg>
                 </button>
             </div>
 
@@ -369,7 +424,7 @@
                 </div>
 
                 <div class="negotiate-note">
-                    <i class="fa-regular fa-comments"></i>
+                    <svg class="ic negotiate-ic" aria-hidden="true"><use href="#ic-comment"></use></svg>
                     <div>
                         <strong>สนใจร่วมงานหรือสอบถามเรทการ์ด</strong>
                         <p>สามารถทักมาคุยรายละเอียดแคมเปญ ช่วงเวลา หรือแจ้งงบประมาณที่ตั้งไว้หลังบ้านได้เลย ยินดีจัดแพ็กเกจให้เหมาะกับแบรนด์นะคะ 🙏🏻✨</p>
@@ -377,14 +432,14 @@
                 </div>
 
                 <div class="modal-contact-bar">
-                    <a href="https://www.instagram.com/palampampamx/" class="btn btn-primary" target="_blank" rel="noopener">
-                        <i class="fa-brands fa-instagram"></i>
+                    <a href="https://www.instagram.com/palampampamx/" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                        <svg class="ic" aria-hidden="true"><use href="#ic-instagram"></use></svg>
                         <span>ทัก DM IG @palampampamx</span>
                     </a>
-                    <a href="mailto:pretzelpampam@gmail.com" class="btn btn-honey">
-                        <i class="fa-solid fa-envelope"></i>
-                        <span>ส่งเมล: pretzelpampam@gmail.com</span>
-                    </a>
+                    <button type="button" class="btn btn-honey" data-copy-email="pretzelpampam@gmail.com">
+                        <svg class="ic" aria-hidden="true"><use href="#ic-copy"></use></svg>
+                        <span>คัดลอกเมล: pretzelpampam@gmail.com</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -392,7 +447,5 @@
 
     <!-- Toast Notification -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <script src="script.js"></script>
 </body>
 </html>

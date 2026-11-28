@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#FFE066" stroke="#3E2723" stroke-width="5"/>
+  <circle cx="48" cy="17" r="9" fill="#D6333A" stroke="#3E2723" stroke-width="3.5"/>
+  <text x="26" y="46" font-family="Arial Rounded MT Bold, Fredoka, sans-serif" font-size="34" font-weight="900" fill="#3E2723" text-anchor="middle">P</text>
+  <text x="48" y="21" font-family="Arial Rounded MT Bold, Fredoka, sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">!?</text>
+</svg>

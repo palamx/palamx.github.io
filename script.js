@@ -5,13 +5,11 @@ const LIVE_TRACKER_CONFIG = {
     channelHandle: '@palampampamx',
     channelId: 'UCxkUdaWSjlfXAzycTmIYqmw',
     defaultChannelUrl: 'https://www.youtube.com/@palampampamx',
-    // ใส่ URL ของ Cloudflare Worker (จาก youtube-live-worker.js) เพื่อเช็ก YouTube Live อัตโนมัติแบบ Real-time
-    // เช่น 'https://palamx-hub.yourname.workers.dev' (ถ้าระบุไว้ Q&A จะส่งเข้า /qna ของ Worker นี้ให้อัตโนมัติด้วย)
+    // URL ของ Cloudflare Worker สำหรับเช็ก YouTube Live + ส่ง Q&A เข้า Notion
     workerUrl: 'https://palamx-hub.palamx.workers.dev',
 };
 
 const POLAROID_GAME_TAG = {
-    // ป้ายเกมมุมรูปโพลารอยด์ตอนยังไม่ไลฟ์ (ถ้าไลฟ์ YouTube อยู่จะจับชื่อเกมจาก YouTube หรือหัวข้อไลฟ์ให้อัตโนมัติ)
     defaultTag: 'Zelda 🎮',
     keywords: [
         { match: /zelda|เซลด้า/i, label: 'Zelda 🎮' },
@@ -27,9 +25,33 @@ const POLAROID_GAME_TAG = {
 };
 
 const QNA_CONFIG = {
-    // ใส่ URL รับข้อมูลแบบเงียบหลังบ้านแยกต่างหากได้ (หรือปล่อยว่างไว้ ถ้าใส่ LIVE_TRACKER_CONFIG.workerUrl แล้วจะยิงเข้า Worker /qna ให้อัตโนมัติ)
     endpointUrl: '',
 };
+
+const WEEKDAY_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const bkkFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Bangkok',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+});
+
+function getBangkokTimeParts() {
+    const parts = bkkFormatter.formatToParts(new Date());
+    let weekday = 'Mon';
+    let hour = 0;
+    let minute = 0;
+    for (const p of parts) {
+        if (p.type === 'weekday') weekday = p.value;
+        else if (p.type === 'hour') hour = Number(p.value) % 24;
+        else if (p.type === 'minute') minute = Number(p.value);
+    }
+    return {
+        day: WEEKDAY_MAP[weekday] ?? 1,
+        timeNum: hour * 60 + minute,
+    };
+}
 
 function getQnaEndpointUrl() {
     if (QNA_CONFIG.endpointUrl) return QNA_CONFIG.endpointUrl;
@@ -47,7 +69,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const heroYtLabel = document.getElementById('hero-yt-label');
     const polaroidGameTag = document.getElementById('polaroid-game-tag');
     const avatarTrigger = document.getElementById('avatar-trigger');
+    const avatarImg = document.getElementById('avatar-img');
+    const avatarFallback = document.getElementById('avatar-fallback');
     const toastEl = document.getElementById('toast');
+
+    if (avatarImg && avatarFallback) {
+        avatarImg.addEventListener('error', () => {
+            const pic = avatarImg.closest('picture') || avatarImg;
+            pic.style.display = 'none';
+            avatarFallback.hidden = false;
+        });
+    }
 
     function updatePolaroidGameTag(liveTitle, liveGame, isLive = false) {
         if (!polaroidGameTag) return;
@@ -71,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let manualLivePreview = false;
+    let initialLiveCheckDone = !LIVE_TRACKER_CONFIG.workerUrl;
+    let lastLiveCheckAt = 0;
     let detectedLive = { isLive: false, streamUrl: null, title: null, game: null };
 
     function showToast(msg) {
@@ -81,12 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast._timer = setTimeout(() => {
             toastEl.classList.remove('show');
         }, 2600);
-    }
-
-    function getBangkokNow() {
-        const now = new Date();
-        const bkkStr = now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' });
-        return new Date(bkkStr);
     }
 
     function applyLiveButtonState(isLive, streamUrl) {
@@ -100,12 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updateDailyStatus() {
-        const bkk = getBangkokNow();
-        const day = bkk.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
-        const timeNum = bkk.getHours() * 60 + bkk.getMinutes();
-
-        // Highlight today's row in Live Schedule
+    function highlightTodaySchedule(day) {
         document.querySelectorAll('.routine-row').forEach((row) => {
             const days = (row.dataset.days || '').split(',').map(Number);
             const badge = row.querySelector('.day-badge');
@@ -124,6 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 row.classList.remove('is-today');
             }
         });
+    }
+
+    function updateDailyStatus() {
+        const { day, timeNum } = getBangkokTimeParts();
+        highlightTodaySchedule(day);
 
         if (!statusPill || !statusText) return;
 
@@ -141,6 +169,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return;
         }
+
+        // Avoid flashing offline schedule message during the first brief Worker check
+        if (!initialLiveCheckDone) return;
 
         statusPill.classList.remove('is-live');
         applyLiveButtonState(false, null);
@@ -173,35 +204,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function checkYouTubeLive() {
-        if (!LIVE_TRACKER_CONFIG.workerUrl) return;
+        if (!LIVE_TRACKER_CONFIG.workerUrl) {
+            initialLiveCheckDone = true;
+            updateDailyStatus();
+            return;
+        }
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
         try {
             const base = LIVE_TRACKER_CONFIG.workerUrl.replace(/\/+$/, '');
-            const liveEndpoint = base.includes('?') ? base : `${base}/live`;
-            const sep = liveEndpoint.includes('?') ? '&' : '?';
-            const url = `${liveEndpoint}${sep}channel=${encodeURIComponent(LIVE_TRACKER_CONFIG.channelId)}`;
-            const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            detectedLive = {
-                isLive: Boolean(data.isLive),
-                streamUrl: data.streamUrl || null,
-                title: data.title || null,
-                game: data.game || null,
-            };
-            updateDailyStatus();
+            const url = base.endsWith('/live') ? base : `${base}/live`;
+            const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+            if (res.ok) {
+                const data = await res.json();
+                detectedLive = {
+                    isLive: Boolean(data.isLive),
+                    streamUrl: data.streamUrl || null,
+                    title: data.title || null,
+                    game: data.game || null,
+                };
+            }
         } catch {
-            // Silent fallback
+            // Silent fallback to schedule-based status
+        } finally {
+            clearTimeout(timeoutId);
+            lastLiveCheckAt = Date.now();
+            initialLiveCheckDone = true;
+            updateDailyStatus();
         }
     }
 
     updateDailyStatus();
     checkYouTubeLive();
-    setInterval(updateDailyStatus, 60000);
+
+    setInterval(() => {
+        if (!document.hidden) updateDailyStatus();
+    }, 60000);
+
     if (LIVE_TRACKER_CONFIG.workerUrl) {
-        setInterval(checkYouTubeLive, 60000);
+        setInterval(() => {
+            if (!document.hidden) checkYouTubeLive();
+        }, 60000);
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && Date.now() - lastLiveCheckAt > 45000) {
+                checkYouTubeLive();
+            }
+        });
     }
 
     if (avatarTrigger && new URLSearchParams(window.location.search).get('preview') === '1') {
+        avatarTrigger.classList.add('is-previewable');
         avatarTrigger.title = 'คลิกเพื่อลองสลับดูตัวอย่างสถานะ LIVE';
         avatarTrigger.addEventListener('click', () => {
             manualLivePreview = !manualLivePreview;
@@ -210,22 +263,52 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Q&A Secret Letterbox (single name field: blank = Anonymous) ---
+    // --- Copy Email Helper (works inside IG / TikTok In-App Browsers) ---
+    document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const email = btn.getAttribute('data-copy-email') || '';
+            if (!email) return;
+            try {
+                await navigator.clipboard.writeText(email);
+                showToast(`คัดลอกอีเมล ${email} แล้ว 📋`);
+            } catch {
+                const tmp = document.createElement('input');
+                tmp.value = email;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                tmp.remove();
+                showToast(`คัดลอกอีเมล ${email} แล้ว 📋`);
+            }
+        });
+    });
+
+    // --- Q&A Secret Letterbox ---
     const qnaForm = document.getElementById('qna-form');
     const qnaInput = document.getElementById('qna-input');
     const qnaName = document.getElementById('qna-name');
+    const qnaWebsite = document.getElementById('qna-website');
     const qnaSendBtn = document.getElementById('qna-send-btn');
+    const qnaSendLabel = document.getElementById('qna-send-label');
     const qnaReceipt = document.getElementById('qna-receipt');
+    const promptChips = Array.from(document.querySelectorAll('#qna-prompts .prompt-chip'));
     let selectedTopic = '';
 
-    document.querySelectorAll('#qna-prompts .prompt-chip').forEach((chip) => {
+    function clearSelectedTopic() {
+        selectedTopic = '';
+        promptChips.forEach((c) => {
+            c.classList.remove('is-active');
+            c.setAttribute('aria-pressed', 'false');
+        });
+    }
+
+    promptChips.forEach((chip) => {
         chip.addEventListener('click', () => {
             const wasActive = chip.classList.contains('is-active');
-            document.querySelectorAll('#qna-prompts .prompt-chip').forEach((c) => c.classList.remove('is-active'));
-            if (wasActive) {
-                selectedTopic = '';
-            } else {
+            clearSelectedTopic();
+            if (!wasActive) {
                 chip.classList.add('is-active');
+                chip.setAttribute('aria-pressed', 'true');
                 selectedTopic = chip.dataset.topic || '';
             }
         });
@@ -247,12 +330,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 topic: selectedTopic || 'ทั่วไป',
                 sender,
                 message,
-                createdAt: new Date().toISOString(),
+                website: qnaWebsite?.value || '',
             };
 
             const qnaEndpoint = getQnaEndpointUrl();
             if (qnaEndpoint) {
                 if (qnaSendBtn) qnaSendBtn.disabled = true;
+                if (qnaSendLabel) qnaSendLabel.textContent = 'กำลังหย่อนจดหมาย...';
                 try {
                     const isGas = qnaEndpoint.includes('script.google.com');
                     const res = await fetch(qnaEndpoint, {
@@ -262,24 +346,35 @@ document.addEventListener('DOMContentLoaded', () => {
                             : { 'Content-Type': 'application/json', Accept: 'application/json' },
                         body: JSON.stringify(payload),
                     });
-                    if (!res.ok) throw new Error('Submit failed');
+                    if (!res.ok) {
+                        let errMsg = 'ส่งไม่สำเร็จชั่วคราว ลองกดอีกทีนะค้าบ';
+                        try {
+                            const errJson = await res.json();
+                            if (res.status === 429 && errJson?.error) errMsg = errJson.error;
+                        } catch {
+                            // ignore parse error
+                        }
+                        throw new Error(errMsg);
+                    }
                     if (qnaReceipt) {
                         qnaReceipt.textContent = `📮 หย่อนจดหมายลงตู้เรียบร้อยแล้ว! (${payload.topic} · ${payload.sender}) 💌`;
                         qnaReceipt.classList.remove('hidden');
                     }
                     showToast('หย่อนจดหมายลงตู้เรียบร้อย 💌');
                     qnaInput.value = '';
-                } catch {
-                    showToast('ส่งไม่สำเร็จชั่วคราว ลองกดอีกทีนะค้าบ');
+                    clearSelectedTopic();
+                } catch (err) {
+                    showToast(err?.message || 'ส่งไม่สำเร็จชั่วคราว ลองกดอีกทีนะค้าบ');
                 } finally {
                     if (qnaSendBtn) qnaSendBtn.disabled = false;
+                    if (qnaSendLabel) qnaSendLabel.textContent = 'หย่อนจดหมาย 💌';
                 }
                 return;
             }
 
             try {
                 const existing = JSON.parse(localStorage.getItem('palamx_qna_drafts') || '[]');
-                existing.unshift(payload);
+                existing.unshift({ ...payload, createdAt: new Date().toISOString() });
                 localStorage.setItem('palamx_qna_drafts', JSON.stringify(existing.slice(0, 50)));
             } catch {
                 // ignore storage errors
@@ -291,22 +386,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             showToast('หย่อนลงตู้ตัวอย่างแล้ว 💌');
             qnaInput.value = '';
+            clearSelectedTopic();
         });
     }
 
-    // --- Work Inquiry & Stats Modal ---
+    // --- Work Inquiry & Stats Modal (with accessible focus trap & restoration) ---
     const workModal = document.getElementById('work-modal');
     const openBtns = [
         document.getElementById('open-work-modal'),
         document.getElementById('open-work-modal-card'),
     ].filter(Boolean);
     const closeBtn = document.getElementById('close-work-modal');
+    let lastFocusedElement = null;
 
     function openModal() {
         if (!workModal) return;
+        lastFocusedElement = document.activeElement;
         workModal.classList.add('is-open');
         workModal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
     }
 
     function closeModal() {
@@ -314,6 +413,10 @@ document.addEventListener('DOMContentLoaded', () => {
         workModal.classList.remove('is-open');
         workModal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+            lastFocusedElement.focus();
+            lastFocusedElement = null;
+        }
     }
 
     openBtns.forEach((btn) => btn.addEventListener('click', openModal));
@@ -326,8 +429,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && workModal?.classList.contains('is-open')) {
+        if (!workModal?.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
             closeModal();
+            return;
+        }
+        if (e.key === 'Tab') {
+            const focusables = Array.from(
+                workModal.querySelectorAll('a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])')
+            );
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
         }
     });
 });
