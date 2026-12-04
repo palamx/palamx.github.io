@@ -135,28 +135,55 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function highlightTodaySchedule(day) {
-        document.querySelectorAll('.routine-row').forEach((row) => {
+        const rows = Array.from(document.querySelectorAll('.routine-row'));
+        const streamDays = new Set();
+        let hasStreamToday = false;
+
+        rows.forEach((row) => {
+            const days = (row.dataset.days || '').split(',').map(Number);
+            days.forEach((d) => streamDays.add(d));
+            if (days.includes(day)) hasStreamToday = true;
+        });
+
+        let nextStreamDay = null;
+        if (!hasStreamToday) {
+            for (let offset = 1; offset <= 7; offset += 1) {
+                const candidate = (day + offset) % 7;
+                if (streamDays.has(candidate)) {
+                    nextStreamDay = candidate;
+                    break;
+                }
+            }
+        }
+
+        document.querySelectorAll('#week-strip .week-day').forEach((chip) => {
+            const chipDay = Number(chip.dataset.day);
+            chip.classList.toggle('is-today', chipDay === day);
+            chip.classList.toggle('is-next', !hasStreamToday && chipDay === nextStreamDay);
+        });
+
+        rows.forEach((row) => {
             const days = (row.dataset.days || '').split(',').map(Number);
             const badge = row.querySelector('.day-badge');
-            const oldMarker = row.querySelector('.today-marker');
-            if (oldMarker) oldMarker.remove();
+            row.querySelectorAll('.today-marker, .next-marker').forEach((el) => el.remove());
 
-            if (days.includes(day)) {
-                row.classList.add('is-today');
-                if (badge) {
-                    const marker = document.createElement('span');
-                    marker.className = 'today-marker';
-                    marker.textContent = 'วันนี้';
-                    badge.appendChild(marker);
-                }
-            } else {
-                row.classList.remove('is-today');
+            const isTodayRow = days.includes(day);
+            const isNextRow = !hasStreamToday && nextStreamDay !== null && days.includes(nextStreamDay);
+
+            row.classList.toggle('is-today', isTodayRow);
+            row.classList.toggle('is-next', isNextRow);
+
+            if (badge && (isTodayRow || isNextRow)) {
+                const marker = document.createElement('span');
+                marker.className = isTodayRow ? 'today-marker' : 'next-marker';
+                marker.textContent = isTodayRow ? 'วันนี้' : 'ไลฟ์ถัดไป';
+                badge.appendChild(marker);
             }
         });
     }
 
     function updateDailyStatus() {
-        const { day, timeNum } = getBangkokTimeParts();
+        const { day } = getBangkokTimeParts();
         highlightTodaySchedule(day);
 
         if (!statusPill || !statusText) return;
@@ -175,29 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statusPill.classList.remove('is-live');
         applyLiveButtonState(false, null);
 
-        // Short, neutral (non-live) schedule hints
-        if (day === 1 || day === 3) {
-            if (timeNum < 600) {
-                statusText.textContent = '⏰ วันนี้ไลฟ์ 10:00 น. รอเจอกันน้า';
-            } else if (timeNum <= 750) {
-                statusText.textContent = '⏳ ช่วงไลฟ์เช้า แวะเช็ก YouTube ได้น้า';
-            } else {
-                statusText.textContent = `📅 ไลฟ์ถัดไป ${day === 1 ? 'พ.' : 'จ.'} 10:00 น. รอเจอกันน้า`;
-            }
-            return;
-        }
-
-        if (day === 2) {
-            statusText.textContent = '📅 ไลฟ์ถัดไป พ. 10:00 น. รอเจอกันน้า';
-            return;
-        }
-
-        if (day === 4 || day === 5) {
-            statusText.textContent = '📅 ไลฟ์ถัดไป จ. 10:00 น. รอเจอกันน้า';
-            return;
-        }
-
-        statusText.textContent = '🎮 วันหยุดไลฟ์บางสัปดาห์ เช็กสตอรี่ IG น้า';
+        statusText.textContent = '🔔 กดติดตามกันไว้ไม่พลาดไลฟ์หน้าแน่นอน';
     }
 
     async function checkYouTubeLive() {

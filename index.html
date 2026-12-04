@@ -28,8 +28,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261204c">
-    <script src="script.js?v=20261204c" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261204d">
+    <script src="script.js?v=20261204d" defer></script>
 </head>
 <body>
     <!-- Inline SVG Icon Sprite (replaces 102KB Font Awesome CSS + 3 webfont files) -->
@@ -211,7 +211,7 @@
             <!-- LIVE SCHEDULE -->
             <section class="card bento-routine">
                 <div class="washi-tape tape-coral" aria-hidden="true"></div>
-                <div class="card-head">
+                <div class="card-head compact">
                     <div class="card-title-group">
                         <span class="icon-badge bg-coral"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"></use></svg></span>
                         <div>
@@ -221,21 +221,30 @@
                     </div>
                 </div>
 
+                <div class="week-strip" id="week-strip" aria-label="สรุปวันไลฟ์ประจำสัปดาห์">
+                    <span class="week-day is-stream-live" data-day="1">จ</span>
+                    <span class="week-day is-rest" data-day="2">อ</span>
+                    <span class="week-day is-stream-live" data-day="3">พ</span>
+                    <span class="week-day is-rest" data-day="4">พฤ</span>
+                    <span class="week-day is-rest" data-day="5">ศ</span>
+                    <span class="week-day is-stream-weekend" data-day="6">ส</span>
+                    <span class="week-day is-stream-weekend" data-day="0">อา</span>
+                </div>
+
                 <ul class="routine-list" id="routine-list">
                     <li class="routine-row" data-days="1,3">
                         <div class="routine-top">
                             <span class="day-badge badge-live">จันทร์ &amp; พุธ</span>
                             <span class="time-text">10:00–12:30 น.</span>
                         </div>
-                        <p class="routine-desc">🔴 <strong>Morning Live</strong> นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า <em>(ตกค่ำๆ มักจะหนีไปยิมการ์ด 🃏)</em></p>
+                        <p class="routine-desc">🔴 <strong>Morning Live</strong> นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า</p>
                     </li>
 
                     <li class="routine-row" data-days="0,6">
                         <div class="routine-top">
                             <span class="day-badge badge-weekend">เสาร์ / อาทิตย์</span>
-                            <span class="time-text">13:30–15:30 น.</span>
                         </div>
-                        <p class="routine-desc">🎉 <strong>Weekend Live</strong> บางอาทิตย์ก็หนีไปวิ่งเล่น มีไรเดี๋ยวบอกใน <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener noreferrer">สตอรี่ IG</a> นะ!</p>
+                        <p class="routine-desc">🎉 <strong>Weekend Live</strong> บางอาทิตย์ ประกาศใน <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener noreferrer">สตอรี่ IG</a> จ้า!</p>
                     </li>
                 </ul>
             </section>
@@ -243,7 +252,7 @@
             <!-- SUPPORT / DONATE -->
             <section class="card support-box">
                 <div class="washi-tape tape-yellow" aria-hidden="true"></div>
-                <div class="card-head">
+                <div class="card-head compact">
                     <div class="card-title-group">
                         <span class="icon-badge bg-honey"><svg class="ic" aria-hidden="true"><use href="#ic-heart"></use></svg></span>
                         <div>
@@ -255,7 +264,7 @@
 
                 <div class="support-body">
                     <p class="support-note">
-                        💌 ทุกข้อความโดเนทจะเด้งขึ้นจอในไลฟ์สด แวะส่งกำลังใจหรือสมทบทุนค่าซองการ์ดให้แปมได้ตลอดเลยน้า
+                        <span>💌 ทุกข้อความโดเนทจะเด้งขึ้นจอในไลฟ์สด<br>แวะส่งกำลังใจหรือสมทบทุนค่าซองการ์ดให้แปมได้ตลอดเลยน้า</span>
                     </p>
 
                     <a href="https://easydonate.app/palamx" class="support-big-btn" target="_blank" rel="noopener noreferrer">
