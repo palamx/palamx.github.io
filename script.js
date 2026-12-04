@@ -9,21 +9,6 @@ const LIVE_TRACKER_CONFIG = {
     workerUrl: 'https://palamx-hub.palamx.workers.dev',
 };
 
-const POLAROID_GAME_TAG = {
-    defaultTag: 'Zelda 🎮',
-    keywords: [
-        { match: /zelda|เซลด้า/i, label: 'Zelda 🎮' },
-        { match: /pok[eé]mon.*(tcg|pocket|card|การ์ด)|ptcg|\btcg\b|การ์ด/i, label: 'Pokémon TCG 🃏' },
-        { match: /pok[eé]mon|โปเกมอน/i, label: 'Pokémon 🐾' },
-        { match: /monster\s*hunter|mhw|mhr|mh\s*wilds|มอนฮัน/i, label: 'Monster Hunter ⚔️' },
-        { match: /mario\s*kart|มาริโอ้/i, label: 'Mario Kart 🏎️' },
-        { match: /valorant/i, label: 'Valorant 🎯' },
-        { match: /minecraft/i, label: 'Minecraft 🧱' },
-        { match: /genshin|honkai|star\s*rail|zenless/i, label: 'HoYoverse ✨' },
-        { match: /chat|เม้าท์|คุย/i, label: 'Just Chatting 💬' },
-    ],
-};
-
 const QNA_CONFIG = {
     endpointUrl: '',
 };
@@ -68,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tactile press-down feedback across pointer, touch, and keyboard activation
     const PRESSABLE_SELECTOR =
-        '.btn, .strip-btn, .social-tile, .now-compact-item, .support-big-btn, .copy-email-pill, .modal-close';
+        '.btn, .strip-btn, .social-tile, .support-big-btn, .copy-email-pill, .modal-close';
 
     document.addEventListener('pointerdown', (e) => {
         const btn = e.target.closest?.(PRESSABLE_SELECTOR);
@@ -110,7 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusText = document.getElementById('status-text');
     const heroYtBtn = document.getElementById('hero-yt-btn');
     const heroYtLabel = document.getElementById('hero-yt-label');
-    const polaroidGameTag = document.getElementById('polaroid-game-tag');
     const avatarTrigger = document.getElementById('avatar-trigger');
     const avatarImg = document.getElementById('avatar-img');
     const avatarFallback = document.getElementById('avatar-fallback');
@@ -122,27 +106,6 @@ document.addEventListener('DOMContentLoaded', () => {
             pic.style.display = 'none';
             avatarFallback.hidden = false;
         });
-    }
-
-    function updatePolaroidGameTag(liveTitle, liveGame, isLive = false) {
-        if (!polaroidGameTag) return;
-        if (isLive) {
-            const haystack = `${liveGame || ''} ${liveTitle || ''}`.trim();
-            if (haystack) {
-                const matched = POLAROID_GAME_TAG.keywords.find((k) => k.match.test(haystack));
-                if (matched) {
-                    polaroidGameTag.textContent = matched.label;
-                    return;
-                }
-            }
-            if (liveGame) {
-                polaroidGameTag.textContent = `${liveGame} 🎮`;
-                return;
-            }
-            polaroidGameTag.textContent = 'LIVE 🔴';
-            return;
-        }
-        polaroidGameTag.textContent = POLAROID_GAME_TAG.defaultTag;
     }
 
     let manualLivePreview = false;
@@ -198,18 +161,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!statusPill || !statusText) return;
 
+        // RED "LIVE" state is shown ONLY when the Worker confirms YouTube is live right now
         if (detectedLive.isLive || manualLivePreview) {
             statusPill.classList.add('is-live');
-            if (detectedLive.isLive) {
-                const titleHint = detectedLive.title ? ` — ${detectedLive.title}` : '';
-                statusText.textContent = `🔴 LIVE NOW บน YouTube! แวะมาคุยกันเร็ว${titleHint}`;
-                applyLiveButtonState(true, detectedLive.streamUrl);
-                updatePolaroidGameTag(detectedLive.title, detectedLive.game, true);
-            } else {
-                statusText.textContent = '🔴 LIVE NOW บน YouTube! (ตัวอย่างตอนกำลังไลฟ์)';
-                applyLiveButtonState(true, null);
-                updatePolaroidGameTag(null, null, true);
-            }
+            statusText.textContent = '🔴 LIVE อยู่บน YouTube ตอนนี้!';
+            applyLiveButtonState(true, detectedLive.isLive ? detectedLive.streamUrl : null);
             return;
         }
 
@@ -218,32 +174,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         statusPill.classList.remove('is-live');
         applyLiveButtonState(false, null);
-        updatePolaroidGameTag(null, null, false);
 
+        // Short, neutral (non-live) schedule hints
         if (day === 1 || day === 3) {
-            if (timeNum >= 600 && timeNum <= 750) {
-                statusPill.classList.add('is-live');
-                statusText.textContent = '🔴 น่าจะกำลังไลฟ์เช้าอยู่น้า แวะดูใน YouTube ได้เลย!';
-            } else if (timeNum < 600) {
-                statusText.textContent = '☀️ เช้านี้มีไลฟ์ 10:00 น. น้า อย่าลืมแวะมาคุยกัน!';
-            } else if (timeNum >= 1140) {
-                statusText.textContent = '🃏 ค่ำนี้น่าจะแวะไปตียิมการ์ดแถวร้านการ์ด!';
+            if (timeNum < 600) {
+                statusText.textContent = '⏰ วันนี้ไลฟ์ 10:00 น. รอเจอกันน้า';
+            } else if (timeNum <= 750) {
+                statusText.textContent = '⏳ ช่วงไลฟ์เช้า แวะเช็ก YouTube ได้น้า';
             } else {
-                statusText.textContent = '✨ ไลฟ์เช้าจบแล้วว เจอกันใหม่รอบหน้านะ!';
+                statusText.textContent = `📅 ไลฟ์ถัดไป ${day === 1 ? 'พ.' : 'จ.'} 10:00 น. รอเจอกันน้า`;
             }
             return;
         }
 
-        if (day === 2 || day === 4 || day === 5) {
-            statusText.textContent = '💤 วันนี้ไม่ได้เปิดไลฟ์น้า เจอกัน จ./พ. 10:00 น. บน YouTube!';
+        if (day === 2) {
+            statusText.textContent = '📅 ไลฟ์ถัดไป พ. 10:00 น. รอเจอกันน้า';
             return;
         }
 
-        if (timeNum >= 810 && timeNum <= 930) {
-            statusText.textContent = '🎉 เสาร์-อาทิตย์แวะส่องใน YouTube หรือสตอรี่ IG ดูน้าว่าเปิดไลฟ์มั้ย!';
-        } else {
-            statusText.textContent = '🎮 วันหยุดนี้บางอาทิตย์ก็หนีไปวิ่งเล่น มีไรเดี๋ยวบอกในสตอรี่ IG นะ!';
+        if (day === 4 || day === 5) {
+            statusText.textContent = '📅 ไลฟ์ถัดไป จ. 10:00 น. รอเจอกันน้า';
+            return;
         }
+
+        statusText.textContent = '🎮 วันหยุดไลฟ์บางสัปดาห์ เช็กสตอรี่ IG น้า';
     }
 
     async function checkYouTubeLive() {
@@ -335,6 +289,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const qnaSendLabel = document.getElementById('qna-send-label');
     const qnaReceipt = document.getElementById('qna-receipt');
 
+    function showQnaSuccessReceipt() {
+        if (!qnaReceipt) return;
+        qnaReceipt.innerHTML =
+            '📮 ส่งถึงแปมแล้ว! เดี๋ยวแอบไปตอบในไลฟ์ <a href="https://www.youtube.com/@palampampamx" target="_blank" rel="noopener noreferrer">YouTube</a> / <a href="https://www.instagram.com/palampampamx/" target="_blank" rel="noopener noreferrer">สตอรี่ IG</a> น้า กดฟอลรอฟังได้เลย 💌';
+        qnaReceipt.classList.remove('hidden');
+    }
+
     if (qnaForm) {
         qnaForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -377,10 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         throw new Error(errMsg);
                     }
-                    if (qnaReceipt) {
-                        qnaReceipt.textContent = `📮 หย่อนจดหมายถึงแปมเรียบร้อยแล้ว! (${payload.sender}) 💌`;
-                        qnaReceipt.classList.remove('hidden');
-                    }
+                    showQnaSuccessReceipt();
                     showToast('หย่อนจดหมายลงตู้เรียบร้อย 💌');
                     qnaInput.value = '';
                 } catch (err) {
@@ -400,10 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // ignore storage errors
             }
 
-            if (qnaReceipt) {
-                qnaReceipt.textContent = `📮 หย่อนจดหมายลงตู้ตัวอย่างแล้ว! (${payload.sender}) 💌`;
-                qnaReceipt.classList.remove('hidden');
-            }
+            showQnaSuccessReceipt();
             showToast('หย่อนลงตู้ตัวอย่างแล้ว 💌');
             qnaInput.value = '';
         });

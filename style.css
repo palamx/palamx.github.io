@@ -114,7 +114,6 @@ textarea:focus-visible {
    ========================================================================== */
 .btn,
 .social-tile,
-.now-compact-item,
 .support-big-btn {
     border: 1.75px solid var(--border-btn);
     box-shadow: var(--btn-shadow);
@@ -148,7 +147,6 @@ textarea:focus-visible {
 @media (hover: hover) {
     .btn:hover:not(:disabled):not(:active):not(.is-pressed),
     .social-tile:hover:not(:active):not(.is-pressed),
-    .now-compact-item:hover:not(:active):not(.is-pressed),
     .support-big-btn:hover:not(:active):not(.is-pressed) {
         transform: translate(-1px, -1px);
         box-shadow: 4px 4px 0px var(--border-btn);
@@ -167,8 +165,6 @@ textarea:focus-visible {
 .btn.is-pressed:not(:disabled),
 .social-tile:active,
 .social-tile.is-pressed,
-.now-compact-item:active,
-.now-compact-item.is-pressed,
 .support-big-btn:active,
 .support-big-btn.is-pressed {
     transform: translate(2px, 2px);
@@ -398,7 +394,7 @@ textarea:focus-visible {
 
 .polaroid-frame {
     width: 100%;
-    aspect-ratio: 1 / 1.05;
+    aspect-ratio: 3 / 4;
     border-radius: 12px;
     border: 1px solid var(--border-soft);
     overflow: hidden;
@@ -416,6 +412,7 @@ textarea:focus-visible {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
     display: block;
 }
 
@@ -447,14 +444,6 @@ textarea:focus-visible {
     font-weight: 500;
     font-size: 0.86rem;
     color: var(--text-main);
-    line-height: 1.2;
-}
-
-/* Flat subtle caption tag (never looks like a clickable button) */
-.polaroid-meta {
-    font-size: 0.74rem;
-    font-weight: 400;
-    color: var(--text-muted);
     line-height: 1.2;
 }
 
@@ -493,7 +482,7 @@ textarea:focus-visible {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #22C55E;
+    background: #C9B49A; /* neutral when offline — only turns red + pulses when truly LIVE */
     flex-shrink: 0;
 }
 
@@ -723,105 +712,6 @@ textarea:focus-visible {
     text-underline-offset: 3px;
 }
 
-/* Compact Now Card — Equal-sized Playlist Buttons */
-.bento-now {
-    display: flex;
-    flex-direction: column;
-}
-
-.now-compact-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-auto-rows: 1fr;
-    gap: 0.75rem;
-    flex-grow: 1;
-}
-
-.now-compact-item {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    min-height: 76px;
-    height: 100%;
-    padding: 0.8rem 0.95rem;
-    border-radius: 16px;
-    text-decoration: none;
-    color: var(--text-main);
-    background: #FFFFFF;
-}
-
-.now-compact-item.item-pokemon { background: #FFFDF4; }
-.now-compact-item.item-zelda { background: #F7FEFB; }
-
-.now-compact-emoji {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: #FFFFFF;
-    border: 1px solid var(--border-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-    flex-shrink: 0;
-}
-
-.now-compact-body {
-    flex: 1;
-    min-width: 0;
-}
-
-.now-compact-top {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.12rem;
-}
-
-.now-compact-item strong {
-    font-size: 0.94rem;
-    font-weight: 500;
-    line-height: 1.3;
-    color: var(--text-main);
-}
-
-.playlist-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.22rem;
-    font-size: 0.68rem;
-    font-weight: 500;
-    padding: 0.08rem 0.48rem;
-    border-radius: 999px;
-    background: var(--coral-soft);
-    color: var(--coral-text);
-}
-
-.now-compact-item p {
-    font-size: 0.81rem;
-    font-weight: 400;
-    color: var(--text-muted);
-    line-height: 1.4;
-}
-
-/* Quiet flat hashtags (not button-like pills) */
-.interest-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.85rem;
-    padding-left: 0.15rem;
-}
-
-.chip,
-.chip-sep {
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--text-muted);
-}
-
 /* --- Shared Right-Side Action Indicator for Link Cards --- */
 .tile-action {
     width: 32px;
@@ -839,8 +729,7 @@ textarea:focus-visible {
 }
 
 @media (hover: hover) {
-    .social-tile:hover .tile-action,
-    .now-compact-item:hover .tile-action {
+    .social-tile:hover .tile-action {
         background: var(--honey);
         border-color: rgba(62, 39, 35, 0.25);
     }
@@ -940,9 +829,9 @@ textarea:focus-visible {
     line-height: 1.4;
 }
 
-/* --- Q&A + Side Stack --- */
+/* --- Q&A + Work Row & Support Card --- */
 .bento-qna-row {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1.1fr 0.9fr;
     align-items: stretch;
 }
 
@@ -975,7 +864,7 @@ textarea:focus-visible {
 
 .qna-textarea {
     resize: vertical;
-    min-height: 120px;
+    min-height: 96px;
     flex: 1;
 }
 
@@ -996,21 +885,47 @@ textarea:focus-visible {
     border: 1px dashed #6EE7B7;
     background: #ECFDF5;
     border-radius: 12px;
-    padding: 0.6rem 0.85rem;
+    padding: 0.65rem 0.85rem;
     font-size: 0.82rem;
     font-weight: 500;
+    line-height: 1.55;
     color: #065F46;
+}
+
+.qna-receipt a {
+    color: #065F46;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2.5px;
 }
 
 .qna-receipt.hidden {
     display: none;
 }
 
-/* Side Stack */
-.side-stack {
+/* Support / Donate Card (paired beside Live Schedule) */
+.support-box {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+}
+
+.support-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex: 1;
+}
+
+.support-note {
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 0.9rem 1.05rem;
+    background: var(--surface-soft);
+    font-size: 0.86rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    line-height: 1.58;
 }
 
 .support-big-btn {
@@ -1018,7 +933,7 @@ textarea:focus-visible {
     align-items: center;
     justify-content: space-between;
     gap: 0.8rem;
-    min-height: 72px;
+    min-height: 76px;
     padding: 0.85rem 1rem;
     background: var(--honey);
     border-radius: 16px;
@@ -1086,6 +1001,7 @@ textarea:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    margin-top: auto;
 }
 
 .work-mini-links {
@@ -1418,6 +1334,9 @@ textarea:focus-visible {
     .creator-name {
         font-size: 1.9rem;
     }
+    .polaroid-wrap {
+        max-width: 164px;
+    }
     .mood-pill {
         font-size: 0.78rem;
         text-align: left;
@@ -1425,17 +1344,6 @@ textarea:focus-visible {
     .hero-ctas {
         grid-template-columns: 1fr;
         max-width: 100%;
-    }
-    .now-compact-item {
-        gap: 0.65rem;
-        padding: 0.75rem 0.85rem;
-    }
-    .now-compact-item strong {
-        font-size: 0.88rem;
-    }
-    .playlist-pill {
-        font-size: 0.64rem;
-        padding: 0.06rem 0.4rem;
     }
     .stats-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
