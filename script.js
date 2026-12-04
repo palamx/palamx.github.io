@@ -63,6 +63,49 @@ function getQnaEndpointUrl() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Enable instant CSS :active states in iOS / In-App WebViews (IG, TikTok, LINE)
+    document.addEventListener('touchstart', () => {}, { passive: true });
+
+    // Tactile press-down feedback across pointer, touch, and keyboard activation
+    const PRESSABLE_SELECTOR =
+        '.btn, .strip-btn, .social-tile, .now-compact-item, .support-big-btn, .copy-email-pill, .modal-close';
+
+    document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest?.(PRESSABLE_SELECTOR);
+        if (!btn || btn.disabled) return;
+        clearTimeout(btn._pressTimer);
+        btn._pressedAt = performance.now();
+        btn.classList.add('is-pressed');
+    });
+
+    const releasePressedButtons = () => {
+        document.querySelectorAll('.is-pressed').forEach((btn) => {
+            const elapsed = performance.now() - (btn._pressedAt || 0);
+            const remaining = Math.max(0, 110 - elapsed);
+            clearTimeout(btn._pressTimer);
+            btn._pressTimer = setTimeout(() => {
+                btn.classList.remove('is-pressed');
+            }, remaining);
+        });
+    };
+
+    document.addEventListener('pointerup', releasePressedButtons);
+    document.addEventListener('pointercancel', releasePressedButtons);
+    window.addEventListener('blur', releasePressedButtons);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const btn = e.target.closest?.(PRESSABLE_SELECTOR);
+        if (!btn || btn.disabled) return;
+        clearTimeout(btn._pressTimer);
+        btn.classList.add('is-pressed');
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        releasePressedButtons();
+    });
+
     const statusPill = document.getElementById('live-status-pill');
     const statusText = document.getElementById('status-text');
     const heroYtBtn = document.getElementById('hero-yt-btn');
@@ -121,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!heroYtBtn || !heroYtLabel) return;
         if (isLive) {
             heroYtBtn.href = streamUrl || `${LIVE_TRACKER_CONFIG.defaultChannelUrl}/live`;
-            heroYtLabel.textContent = '🔴 กำลัง LIVE อยู่! แวะมาคุยกันเลย';
+            heroYtLabel.textContent = '🔴 กำลัง LIVE! แวะมาคุยกัน';
         } else {
             heroYtBtn.href = LIVE_TRACKER_CONFIG.defaultChannelUrl;
             heroYtLabel.textContent = 'แวะไปบ้านหลัก (YouTube)';
@@ -291,28 +334,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const qnaSendBtn = document.getElementById('qna-send-btn');
     const qnaSendLabel = document.getElementById('qna-send-label');
     const qnaReceipt = document.getElementById('qna-receipt');
-    const promptChips = Array.from(document.querySelectorAll('#qna-prompts .prompt-chip'));
-    let selectedTopic = '';
-
-    function clearSelectedTopic() {
-        selectedTopic = '';
-        promptChips.forEach((c) => {
-            c.classList.remove('is-active');
-            c.setAttribute('aria-pressed', 'false');
-        });
-    }
-
-    promptChips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-            const wasActive = chip.classList.contains('is-active');
-            clearSelectedTopic();
-            if (!wasActive) {
-                chip.classList.add('is-active');
-                chip.setAttribute('aria-pressed', 'true');
-                selectedTopic = chip.dataset.topic || '';
-            }
-        });
-    });
 
     if (qnaForm) {
         qnaForm.addEventListener('submit', async (e) => {
@@ -327,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const typedName = (qnaName?.value || '').trim();
             const sender = typedName || 'Anonymous';
             const payload = {
-                topic: selectedTopic || 'ทั่วไป',
+                topic: 'ทั่วไป',
                 sender,
                 message,
                 website: qnaWebsite?.value || '',
@@ -357,12 +378,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         throw new Error(errMsg);
                     }
                     if (qnaReceipt) {
-                        qnaReceipt.textContent = `📮 หย่อนจดหมายลงตู้เรียบร้อยแล้ว! (${payload.topic} · ${payload.sender}) 💌`;
+                        qnaReceipt.textContent = `📮 หย่อนจดหมายถึงแปมเรียบร้อยแล้ว! (${payload.sender}) 💌`;
                         qnaReceipt.classList.remove('hidden');
                     }
                     showToast('หย่อนจดหมายลงตู้เรียบร้อย 💌');
                     qnaInput.value = '';
-                    clearSelectedTopic();
                 } catch (err) {
                     showToast(err?.message || 'ส่งไม่สำเร็จชั่วคราว ลองกดอีกทีนะค้าบ');
                 } finally {
@@ -381,12 +401,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (qnaReceipt) {
-                qnaReceipt.textContent = `📮 หย่อนจดหมายลงตู้ตัวอย่างแล้ว! (${payload.topic} · ${payload.sender}) 💌`;
+                qnaReceipt.textContent = `📮 หย่อนจดหมายลงตู้ตัวอย่างแล้ว! (${payload.sender}) 💌`;
                 qnaReceipt.classList.remove('hidden');
             }
             showToast('หย่อนลงตู้ตัวอย่างแล้ว 💌');
             qnaInput.value = '';
-            clearSelectedTopic();
         });
     }
 
