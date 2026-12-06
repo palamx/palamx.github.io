@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tactile press-down feedback across pointer, touch, and keyboard activation
     const PRESSABLE_SELECTOR =
-        '.btn, .strip-btn, .social-tile, .support-big-btn, .copy-email-pill, .modal-close, .week-day, .schedule-toggle-btn, .next-jump-btn';
+        '.btn, .strip-btn, .social-tile, .support-big-btn, .copy-email-pill, .modal-close, .week-day, .next-jump-btn';
 
     document.addEventListener('pointerdown', (e) => {
         const btn = e.target.closest?.(PRESSABLE_SELECTOR);
@@ -178,12 +178,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const weekStripEl = document.getElementById('week-strip');
     const scheduleDetailEl = document.getElementById('schedule-detail');
-    const routineListEl = document.getElementById('routine-list');
-    const scheduleToggleBtn = document.getElementById('schedule-toggle-all');
 
     let currentSchedule = DEFAULT_SCHEDULE.slice();
     let selectedScheduleDay = getBangkokTimeParts().day;
-    let showAllSchedule = false;
 
     function findNextStreamItem(schedule, fromDay) {
         const byDay = new Map(schedule.map((item) => [item.day, item]));
@@ -210,15 +207,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return '😴 ';
     }
 
-    function syncScheduleViewMode() {
-        if (scheduleDetailEl) scheduleDetailEl.hidden = showAllSchedule;
-        if (routineListEl) routineListEl.hidden = !showAllSchedule;
-        if (scheduleToggleBtn) {
-            scheduleToggleBtn.setAttribute('aria-pressed', String(showAllSchedule));
-            scheduleToggleBtn.textContent = showAllSchedule ? 'ดูรายวัน' : 'ดูทั้งหมด';
-        }
-    }
-
     function renderWeekStrip(todayDay) {
         if (!weekStripEl) return;
         const frag = document.createDocumentFragment();
@@ -237,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         : 'is-rest';
 
             const isToday = item.day === todayDay;
-            const isSelected = !showAllSchedule && item.day === selectedScheduleDay;
+            const isSelected = item.day === selectedScheduleDay;
 
             btn.className = `week-day ${statusClass}`;
             if (isToday) btn.classList.add('is-today');
@@ -408,128 +396,9 @@ document.addEventListener('DOMContentLoaded', () => {
         scheduleDetailEl.replaceChildren(card);
     }
 
-    function renderRoutineList(todayDay) {
-        if (!routineListEl) return;
-
-        const activeDays = currentSchedule.filter(
-            (item) => item.status === 'live' || item.status === 'weekend' || item.status === 'event'
-        );
-        const groups = [];
-        const groupMap = new Map();
-
-        activeDays.forEach((item) => {
-            const key = `${item.status}||${item.time || ''}||${item.title || ''}||${item.subtitle || ''}`;
-            if (!groupMap.has(key)) {
-                const group = {
-                    status: item.status,
-                    time: item.time || '',
-                    title: item.title || '',
-                    subtitle: item.subtitle || '',
-                    days: [],
-                };
-                groupMap.set(key, group);
-                groups.push(group);
-            }
-            groupMap.get(key).days.push(item);
-        });
-
-        const todayItem = currentSchedule.find((d) => d.day === todayDay);
-        const hasStreamToday = Boolean(todayItem && (todayItem.status === 'live' || todayItem.status === 'weekend'));
-        const nextStream = hasStreamToday ? null : findNextStreamItem(currentSchedule, todayDay);
-
-        const frag = document.createDocumentFragment();
-
-        if (groups.length === 0) {
-            const li = document.createElement('li');
-            li.className = 'routine-row';
-            li.dataset.days = '';
-            const p = document.createElement('p');
-            p.className = 'routine-desc';
-            appendSafeRoutineText(p, '😴 สัปดาห์นี้พักไลฟ์ชั่วคราว แวะติดตามอัปเดตใน สตอรี่ IG น้า');
-            li.appendChild(p);
-            frag.appendChild(li);
-        } else {
-            groups.forEach((group) => {
-                const li = document.createElement('li');
-                li.className = 'routine-row';
-                const groupDayNums = group.days.map((d) => d.day);
-                li.dataset.days = groupDayNums.join(',');
-                if (group.status === 'event') li.dataset.event = '1';
-
-                const isTodayRow = groupDayNums.includes(todayDay);
-                const isNextRow =
-                    group.status !== 'event' && !hasStreamToday && nextStream && groupDayNums.includes(nextStream.day);
-
-                li.classList.toggle('is-today', isTodayRow);
-                li.classList.toggle('is-next', Boolean(isNextRow));
-
-                const top = document.createElement('div');
-                top.className = 'routine-top';
-
-                const badgeWrap = document.createElement('div');
-                badgeWrap.className = 'schedule-badges';
-
-                const badge = document.createElement('span');
-                const badgeClass =
-                    group.status === 'weekend'
-                        ? 'badge-weekend'
-                        : group.status === 'event'
-                          ? 'badge-event'
-                          : 'badge-live';
-                badge.className = `day-badge ${badgeClass}`;
-                badge.textContent = formatDayGroupLabel(group.days, group.status);
-                badgeWrap.appendChild(badge);
-
-                if (isTodayRow || isNextRow) {
-                    const marker = document.createElement('span');
-                    marker.className = isTodayRow ? 'today-marker' : 'next-marker';
-                    marker.textContent = isTodayRow ? 'วันนี้' : 'ไลฟ์ถัดไป';
-                    badgeWrap.appendChild(marker);
-                }
-
-                if (group.status === 'event') {
-                    const eventPill = document.createElement('span');
-                    eventPill.className = 'event-marker';
-                    eventPill.textContent = 'งานนอก';
-                    badgeWrap.appendChild(eventPill);
-                }
-
-                top.appendChild(badgeWrap);
-
-                if (group.time) {
-                    const timeEl = document.createElement('span');
-                    timeEl.className = 'time-text';
-                    timeEl.textContent = group.time;
-                    top.appendChild(timeEl);
-                }
-
-                li.appendChild(top);
-
-                const desc = document.createElement('p');
-                desc.className = 'routine-desc';
-                const combinedTitle = [group.title, group.subtitle].filter(Boolean).join(' ');
-                const rawTitle =
-                    combinedTitle ||
-                    (group.status === 'weekend'
-                        ? 'Weekend Live บางอาทิตย์ ประกาศใน สตอรี่ IG จ้า!'
-                        : group.status === 'event'
-                          ? 'ออกอีเวนต์ / งานนอก ติดตามอัปเดตใน สตอรี่ IG จ้า!'
-                          : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
-                appendSafeRoutineText(desc, `${getStatusPrefix(group.status, rawTitle)}${rawTitle}`);
-                li.appendChild(desc);
-
-                frag.appendChild(li);
-            });
-        }
-
-        routineListEl.replaceChildren(frag);
-    }
-
     function renderScheduleUI(todayDay = getBangkokTimeParts().day) {
         renderWeekStrip(todayDay);
         renderDayDetail(todayDay);
-        renderRoutineList(todayDay);
-        syncScheduleViewMode();
     }
 
     if (weekStripEl) {
@@ -539,7 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const dayNum = Number(btn.dataset.day);
             if (Number.isNaN(dayNum)) return;
             selectedScheduleDay = dayNum;
-            showAllSchedule = false;
             renderScheduleUI();
         });
 
@@ -554,7 +422,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const dayNum = Number(nextBtn.dataset.day);
             if (!Number.isNaN(dayNum)) {
                 selectedScheduleDay = dayNum;
-                showAllSchedule = false;
                 renderScheduleUI();
                 weekStripEl.querySelector(`.week-day[data-day="${dayNum}"]`)?.focus();
             }
@@ -568,14 +435,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetDay = Number(jumpBtn.dataset.jumpDay);
             if (Number.isNaN(targetDay)) return;
             selectedScheduleDay = targetDay;
-            showAllSchedule = false;
-            renderScheduleUI();
-        });
-    }
-
-    if (scheduleToggleBtn) {
-        scheduleToggleBtn.addEventListener('click', () => {
-            showAllSchedule = !showAllSchedule;
             renderScheduleUI();
         });
     }
