@@ -627,7 +627,7 @@ textarea:focus-visible {
     min-width: 0;
 }
 
-/* Live Schedule (Flat informational rows — clearly NOT buttons) */
+/* Live Schedule (Interactive Day Picker + All-Week Toggle) */
 .bento-routine,
 .support-box {
     padding: 1.2rem 1.35rem;
@@ -640,64 +640,299 @@ textarea:focus-visible {
 
 .bento-routine .card-head.compact,
 .support-box .card-head.compact {
-    margin-bottom: 0.72rem;
+    margin-bottom: 0.78rem;
+}
+
+.schedule-head {
+    align-items: center;
+}
+
+.schedule-toggle-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 0.78rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-input);
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.08s ease;
+}
+
+@media (hover: hover) {
+    .schedule-toggle-btn:hover {
+        background: var(--honey-soft);
+        border-color: var(--border-btn);
+        color: var(--text-main);
+    }
+}
+
+.schedule-toggle-btn:active,
+.schedule-toggle-btn.is-pressed {
+    transform: translateY(1px);
+}
+
+.schedule-toggle-btn[aria-pressed="true"] {
+    background: var(--border-btn);
+    border-color: var(--border-btn);
+    color: #FFFFFF;
 }
 
 .week-strip {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.35rem;
-    margin-bottom: 0.65rem;
+    gap: 0.36rem;
+    margin-bottom: 0.75rem;
+    overflow: visible;
 }
 
 .week-day {
+    position: relative;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0.28rem 0;
-    border-radius: 10px;
-    font-size: 0.78rem;
+    gap: 3px;
+    min-height: 48px;
+    padding: 0.34rem 0.1rem;
+    border-radius: 13px;
+    border: 1.5px solid var(--border-soft);
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-size: 0.82rem;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.15;
     text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.1s ease,
+        border-color 0.14s ease,
+        background-color 0.14s ease,
+        box-shadow 0.14s ease,
+        opacity 0.14s ease;
+}
+
+.week-day-label {
+    display: block;
+    line-height: 1.1;
+}
+
+.week-day-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+    flex-shrink: 0;
 }
 
 .week-day.is-stream-live {
-    background: var(--coral-soft);
+    background: #FFF2F3;
     color: #9F1222;
-    border: 1px solid rgba(214, 51, 58, 0.22);
+    border-color: rgba(214, 51, 58, 0.28);
+}
+
+.week-day.is-stream-live .week-day-dot {
+    background: var(--coral-strong);
 }
 
 .week-day.is-stream-weekend {
-    background: var(--honey-soft);
-    color: #6E4E00;
-    border: 1px solid rgba(229, 169, 26, 0.3);
+    background: #FFF9DF;
+    color: #7A5400;
+    border-color: rgba(229, 169, 26, 0.38);
+}
+
+.week-day.is-stream-weekend .week-day-dot {
+    background: var(--honey-deep);
 }
 
 .week-day.is-stream-event {
-    background: var(--mint);
-    color: #165B46;
-    border: 1px solid rgba(22, 91, 70, 0.25);
+    background: var(--mint-soft);
+    color: #115E49;
+    border-color: rgba(15, 118, 110, 0.3);
+}
+
+.week-day.is-stream-event .week-day-dot {
+    background: #0F766E;
 }
 
 .week-day.is-rest {
     background: var(--surface-soft);
     color: var(--text-muted);
-    border: 1px dashed var(--border-soft);
-    opacity: 0.6;
+    border-color: var(--border-soft);
+    opacity: 0.78;
 }
 
+.week-day.is-rest .week-day-dot {
+    background: transparent;
+}
+
+/* Orange corner dot marks "today" even while browsing other days */
 .week-day.is-today {
-    outline: 2px solid var(--text-main);
-    outline-offset: -1px;
+    opacity: 1;
+}
+
+.week-day.is-today::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--tangerine);
+    border: 2px solid var(--surface);
+    box-shadow: 0 1px 2px rgba(58, 38, 32, 0.22);
+    pointer-events: none;
+}
+
+.week-day.is-selected {
+    border: 2px solid var(--border-btn);
+    box-shadow: 0 2px 0 rgba(62, 39, 35, 0.16);
     font-weight: 600;
     opacity: 1;
 }
 
-.week-day.is-next {
-    box-shadow: 0 0 0 2px rgba(214, 51, 58, 0.35);
+@media (hover: hover) {
+    .week-day:hover:not(.is-selected):not(:active):not(.is-pressed) {
+        border-color: rgba(62, 39, 35, 0.45);
+        opacity: 1;
+        transform: translateY(-1px);
+    }
+}
+
+.week-day:active,
+.week-day.is-pressed {
+    transform: translateY(1px);
+}
+
+/* Single-Day Detail Panel */
+.schedule-detail {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.schedule-detail[hidden],
+.routine-list[hidden] {
+    display: none;
+}
+
+.schedule-detail-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.34rem;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 0.85rem 0.98rem;
+    background: var(--surface-soft);
+    min-height: 112px;
+}
+
+.schedule-detail-card.is-live {
+    background: #FFF9F9;
+    border-color: rgba(214, 51, 58, 0.32);
+}
+
+.schedule-detail-card.is-weekend {
+    background: #FFFDF0;
+    border-color: #E8C04A;
+}
+
+.schedule-detail-card.is-event {
+    background: #F4FDF9;
+    border-color: rgba(15, 118, 110, 0.36);
+}
+
+.schedule-detail-card.is-rest {
+    background: var(--surface-soft);
+    border-style: dashed;
+    border-color: var(--border-input);
+}
+
+.schedule-detail-card.is-today-highlight {
+    border-color: var(--honey-deep);
+    background: #FFFDF2;
+}
+
+.schedule-detail-card.is-event.is-today-highlight {
+    border-color: #0F766E;
+    background: #F0FCF7;
+}
+
+.schedule-badges {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.schedule-detail-title {
+    font-size: 0.94rem;
     font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.38;
+    margin-top: 0.08rem;
+}
+
+.schedule-detail-title a {
+    color: var(--coral-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.next-jump-row {
+    margin-top: 0.32rem;
+    display: flex;
+    align-items: center;
+}
+
+.next-jump-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(214, 51, 58, 0.3);
+    background: var(--surface);
+    color: var(--coral-text);
+    font-size: 0.77rem;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+@media (hover: hover) {
+    .next-jump-btn:hover {
+        background: var(--coral-soft);
+        border-color: var(--coral-strong);
+    }
+}
+
+.next-jump-btn:active,
+.next-jump-btn.is-pressed {
+    transform: translateY(1px);
 }
 
 .routine-list {
@@ -740,7 +975,7 @@ textarea:focus-visible {
     gap: 0.35rem;
     font-size: 0.76rem;
     font-weight: 500;
-    padding: 0.14rem 0.58rem;
+    padding: 0.14rem 0.62rem;
     border-radius: 999px;
     border: 1px solid rgba(62, 39, 35, 0.1);
 }
@@ -748,26 +983,37 @@ textarea:focus-visible {
 .badge-live { background: var(--coral-soft); color: #9F1222; }
 .badge-weekend { background: var(--honey-soft); color: #6E4E00; }
 .badge-event { background: var(--mint); color: #165B46; }
+.badge-rest { background: #F2ECE0; color: var(--text-muted); }
 
 .today-marker {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 500;
     background: var(--coral-strong);
     color: #FFFFFF;
-    padding: 0.04rem 0.42rem;
+    padding: 0.08rem 0.48rem;
     border-radius: 999px;
-    margin-left: 0.15rem;
+    line-height: 1.3;
 }
 
 .next-marker {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 500;
     background: var(--surface);
     color: var(--coral-text);
     border: 1px solid rgba(214, 51, 58, 0.28);
-    padding: 0.03rem 0.42rem;
+    padding: 0.06rem 0.48rem;
     border-radius: 999px;
-    margin-left: 0.15rem;
+    line-height: 1.3;
+}
+
+.event-marker {
+    font-size: 0.68rem;
+    font-weight: 500;
+    background: #0F766E;
+    color: #FFFFFF;
+    padding: 0.08rem 0.48rem;
+    border-radius: 999px;
+    line-height: 1.3;
 }
 
 .time-text {
@@ -1419,6 +1665,27 @@ textarea:focus-visible {
     .card {
         padding: 1.2rem 1.05rem;
         border-radius: 20px;
+    }
+    .bento-routine,
+    .support-box {
+        padding: 1.15rem 0.95rem;
+    }
+    .week-strip {
+        gap: 0.26rem;
+    }
+    .week-day {
+        min-height: 50px;
+        border-radius: 12px;
+        font-size: 0.78rem;
+        padding: 0.3rem 0.05rem;
+    }
+    .schedule-toggle-btn {
+        height: 34px;
+        padding: 0 0.72rem;
+        font-size: 0.75rem;
+    }
+    .schedule-detail-card {
+        padding: 0.8rem 0.85rem;
     }
     .hero-card {
         padding: 1.4rem 1.1rem;

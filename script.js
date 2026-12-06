@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Tactile press-down feedback across pointer, touch, and keyboard activation
     const PRESSABLE_SELECTOR =
-        '.btn, .strip-btn, .social-tile, .support-big-btn, .copy-email-pill, .modal-close';
+        '.btn, .strip-btn, .social-tile, .support-big-btn, .copy-email-pill, .modal-close, .week-day, .schedule-toggle-btn, .next-jump-btn';
 
     document.addEventListener('pointerdown', (e) => {
         const btn = e.target.closest?.(PRESSABLE_SELECTOR);
@@ -134,59 +134,459 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function highlightTodaySchedule(day) {
-        const rows = Array.from(document.querySelectorAll('.routine-row'));
-        const streamDays = new Set();
-        let hasStreamToday = false;
+    const DEFAULT_SCHEDULE = [
+        {
+            day: 1,
+            short: 'จ',
+            full: 'จันทร์',
+            status: 'live',
+            time: '10:00–12:30 น.',
+            title: 'Morning Live',
+            subtitle: 'นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า',
+        },
+        { day: 2, short: 'อ', full: 'อังคาร', status: 'rest', time: '', title: '' },
+        {
+            day: 3,
+            short: 'พ',
+            full: 'พุธ',
+            status: 'live',
+            time: '10:00–12:30 น.',
+            title: 'Morning Live',
+            subtitle: 'นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า',
+        },
+        { day: 4, short: 'พฤ', full: 'พฤหัสบดี', status: 'rest', time: '', title: '' },
+        { day: 5, short: 'ศ', full: 'ศุกร์', status: 'rest', time: '', title: '' },
+        {
+            day: 6,
+            short: 'ส',
+            full: 'เสาร์',
+            status: 'weekend',
+            time: '',
+            title: 'Weekend Live',
+            subtitle: 'มีบางอาทิตย์ ประกาศแจ้งล่วงหน้าใน สตอรี่ IG จ้า!',
+        },
+        {
+            day: 0,
+            short: 'อา',
+            full: 'อาทิตย์',
+            status: 'weekend',
+            time: '',
+            title: 'Weekend Live',
+            subtitle: 'มีบางอาทิตย์ ประกาศแจ้งล่วงหน้าใน สตอรี่ IG จ้า!',
+        },
+    ];
 
-        rows.forEach((row) => {
-            if (row.dataset.event === '1') return;
-            const days = (row.dataset.days || '').split(',').filter(Boolean).map(Number);
-            days.forEach((d) => streamDays.add(d));
-            if (days.includes(day)) hasStreamToday = true;
+    const weekStripEl = document.getElementById('week-strip');
+    const scheduleDetailEl = document.getElementById('schedule-detail');
+    const routineListEl = document.getElementById('routine-list');
+    const scheduleToggleBtn = document.getElementById('schedule-toggle-all');
+
+    let currentSchedule = DEFAULT_SCHEDULE.slice();
+    let selectedScheduleDay = getBangkokTimeParts().day;
+    let showAllSchedule = false;
+
+    function findNextStreamItem(schedule, fromDay) {
+        const byDay = new Map(schedule.map((item) => [item.day, item]));
+        for (let offset = 1; offset <= 7; offset += 1) {
+            const candidate = byDay.get((fromDay + offset) % 7);
+            if (candidate && (candidate.status === 'live' || candidate.status === 'weekend')) {
+                return candidate;
+            }
+        }
+        for (let offset = 1; offset <= 7; offset += 1) {
+            const candidate = byDay.get((fromDay + offset) % 7);
+            if (candidate && candidate.status === 'event') {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    function getStatusPrefix(status, text) {
+        if (/^[\p{Extended_Pictographic}]/u.test(text || '')) return '';
+        if (status === 'weekend') return '✨ ';
+        if (status === 'event') return '🎪 ';
+        if (status === 'live') return '🔴 ';
+        return '😴 ';
+    }
+
+    function syncScheduleViewMode() {
+        if (scheduleDetailEl) scheduleDetailEl.hidden = showAllSchedule;
+        if (routineListEl) routineListEl.hidden = !showAllSchedule;
+        if (scheduleToggleBtn) {
+            scheduleToggleBtn.setAttribute('aria-pressed', String(showAllSchedule));
+            scheduleToggleBtn.textContent = showAllSchedule ? 'ดูรายวัน' : 'ดูทั้งหมด';
+        }
+    }
+
+    function renderWeekStrip(todayDay) {
+        if (!weekStripEl) return;
+        const frag = document.createDocumentFragment();
+        currentSchedule.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('role', 'tab');
+
+            const statusClass =
+                item.status === 'live'
+                    ? 'is-stream-live'
+                    : item.status === 'weekend'
+                      ? 'is-stream-weekend'
+                      : item.status === 'event'
+                        ? 'is-stream-event'
+                        : 'is-rest';
+
+            const isToday = item.day === todayDay;
+            const isSelected = !showAllSchedule && item.day === selectedScheduleDay;
+
+            btn.className = `week-day ${statusClass}`;
+            if (isToday) btn.classList.add('is-today');
+            if (isSelected) btn.classList.add('is-selected');
+            btn.dataset.day = String(item.day);
+            btn.setAttribute('aria-selected', String(isSelected));
+
+            const statusText =
+                item.status === 'live'
+                    ? 'มีไลฟ์'
+                    : item.status === 'weekend'
+                      ? 'ไลฟ์สุดสัปดาห์'
+                      : item.status === 'event'
+                        ? 'งานนอก / อีเวนต์'
+                        : 'วันพัก';
+            btn.setAttribute('aria-label', `วัน${item.full} ${statusText}${isToday ? ' (วันนี้)' : ''}`);
+
+            const label = document.createElement('span');
+            label.className = 'week-day-label';
+            label.textContent = item.short;
+
+            const dot = document.createElement('span');
+            dot.className = 'week-day-dot';
+            dot.setAttribute('aria-hidden', 'true');
+
+            btn.appendChild(label);
+            btn.appendChild(dot);
+            frag.appendChild(btn);
         });
+        weekStripEl.replaceChildren(frag);
+    }
 
-        let nextStreamDay = null;
-        if (!hasStreamToday) {
-            for (let offset = 1; offset <= 7; offset += 1) {
-                const candidate = (day + offset) % 7;
-                if (streamDays.has(candidate)) {
-                    nextStreamDay = candidate;
-                    break;
+    function renderDayDetail(todayDay) {
+        if (!scheduleDetailEl) return;
+        const item =
+            currentSchedule.find((d) => d.day === selectedScheduleDay) ||
+            currentSchedule.find((d) => d.day === todayDay) ||
+            currentSchedule[0];
+        if (!item) return;
+
+        const isToday = item.day === todayDay;
+        const todayItem = currentSchedule.find((d) => d.day === todayDay);
+        const todayHasStream = Boolean(todayItem && (todayItem.status === 'live' || todayItem.status === 'weekend'));
+        const nextStreamFromToday = todayHasStream ? null : findNextStreamItem(currentSchedule, todayDay);
+        const isNextHighlight = !isToday && nextStreamFromToday && nextStreamFromToday.day === item.day;
+
+        const card = document.createElement('div');
+        card.className = `schedule-detail-card is-${item.status}`;
+        if (isToday && item.status !== 'rest') {
+            card.classList.add('is-today-highlight');
+        }
+
+        const top = document.createElement('div');
+        top.className = 'routine-top';
+
+        const badges = document.createElement('div');
+        badges.className = 'schedule-badges';
+
+        const dayBadge = document.createElement('span');
+        const badgeClass =
+            item.status === 'weekend'
+                ? 'badge-weekend'
+                : item.status === 'event'
+                  ? 'badge-event'
+                  : item.status === 'live'
+                    ? 'badge-live'
+                    : 'badge-rest';
+        dayBadge.className = `day-badge ${badgeClass}`;
+        dayBadge.textContent = `วัน${item.full}`;
+        badges.appendChild(dayBadge);
+
+        if (isToday) {
+            const todayPill = document.createElement('span');
+            todayPill.className = 'today-marker';
+            todayPill.textContent = 'วันนี้';
+            badges.appendChild(todayPill);
+        } else if (isNextHighlight) {
+            const nextPill = document.createElement('span');
+            nextPill.className = 'next-marker';
+            nextPill.textContent = 'ไลฟ์ถัดไป';
+            badges.appendChild(nextPill);
+        }
+
+        if (item.status === 'event') {
+            const eventPill = document.createElement('span');
+            eventPill.className = 'event-marker';
+            eventPill.textContent = 'งานนอก';
+            badges.appendChild(eventPill);
+        }
+
+        top.appendChild(badges);
+
+        if (item.time) {
+            const timeEl = document.createElement('span');
+            timeEl.className = 'time-text';
+            timeEl.textContent = item.time;
+            top.appendChild(timeEl);
+        }
+
+        card.appendChild(top);
+
+        if (item.status === 'rest') {
+            const titleEl = document.createElement('p');
+            titleEl.className = 'schedule-detail-title';
+            titleEl.textContent = isToday ? '😴 วันนี้แปมพักผ่อน' : '😴 วันพักไลฟ์';
+            card.appendChild(titleEl);
+
+            const descEl = document.createElement('p');
+            descEl.className = 'routine-desc';
+            appendSafeRoutineText(
+                descEl,
+                item.title || 'ชาร์จแบตเตรียมลุยไลฟ์หน้า แวะดูคลิปย้อนหลังหรือติดตามอัปเดตใน สตอรี่ IG รอได้เลยน้า'
+            );
+            card.appendChild(descEl);
+
+            const nextUpcoming = findNextStreamItem(currentSchedule, item.day);
+            if (nextUpcoming) {
+                const jumpRow = document.createElement('div');
+                jumpRow.className = 'next-jump-row';
+                const jumpBtn = document.createElement('button');
+                jumpBtn.type = 'button';
+                jumpBtn.className = 'next-jump-btn';
+                jumpBtn.dataset.jumpDay = String(nextUpcoming.day);
+                const nextLabel = nextUpcoming.status === 'event' ? 'คิวถัดไป' : 'ไลฟ์ถัดไป';
+                const timeSuffix = nextUpcoming.time ? ` · ${nextUpcoming.time}` : '';
+                jumpBtn.textContent = `${nextLabel}: วัน${nextUpcoming.full}${timeSuffix} →`;
+                jumpRow.appendChild(jumpBtn);
+                card.appendChild(jumpRow);
+            }
+        } else {
+            const rawTitle =
+                item.title ||
+                (item.status === 'weekend'
+                    ? 'Weekend Live'
+                    : item.status === 'event'
+                      ? 'ออกอีเวนต์ / งานนอก'
+                      : 'YouTube Live');
+
+            let mainTitle = rawTitle;
+            let subDesc = item.subtitle || '';
+            if (!subDesc && rawTitle.includes('\n')) {
+                const parts = rawTitle.split('\n').map((s) => s.trim()).filter(Boolean);
+                mainTitle = parts[0] || rawTitle;
+                subDesc = parts.slice(1).join(' ');
+            } else if (!subDesc && rawTitle.includes(' — ')) {
+                const idx = rawTitle.indexOf(' — ');
+                mainTitle = rawTitle.slice(0, idx).trim();
+                subDesc = rawTitle.slice(idx + 3).trim();
+            }
+
+            if (!subDesc) {
+                if (item.status === 'weekend' && !rawTitle.includes('สตอรี่ IG')) {
+                    subDesc = 'มีบางอาทิตย์ ประกาศแจ้งล่วงหน้าใน สตอรี่ IG จ้า!';
+                } else if (item.status === 'event' && !rawTitle.includes('สตอรี่ IG')) {
+                    subDesc = 'ติดตามบรรยากาศและรายละเอียดเพิ่มเติมใน สตอรี่ IG น้า';
                 }
+            }
+
+            const titleEl = document.createElement('p');
+            titleEl.className = 'schedule-detail-title';
+            appendSafeRoutineText(titleEl, `${getStatusPrefix(item.status, mainTitle)}${mainTitle}`);
+            card.appendChild(titleEl);
+
+            if (subDesc) {
+                const descEl = document.createElement('p');
+                descEl.className = 'routine-desc';
+                appendSafeRoutineText(descEl, subDesc);
+                card.appendChild(descEl);
             }
         }
 
-        document.querySelectorAll('#week-strip .week-day').forEach((chip) => {
-            const chipDay = Number(chip.dataset.day);
-            chip.classList.toggle('is-today', chipDay === day);
-            chip.classList.toggle('is-next', !hasStreamToday && chipDay === nextStreamDay);
+        scheduleDetailEl.replaceChildren(card);
+    }
+
+    function renderRoutineList(todayDay) {
+        if (!routineListEl) return;
+
+        const activeDays = currentSchedule.filter(
+            (item) => item.status === 'live' || item.status === 'weekend' || item.status === 'event'
+        );
+        const groups = [];
+        const groupMap = new Map();
+
+        activeDays.forEach((item) => {
+            const key = `${item.status}||${item.time || ''}||${item.title || ''}||${item.subtitle || ''}`;
+            if (!groupMap.has(key)) {
+                const group = {
+                    status: item.status,
+                    time: item.time || '',
+                    title: item.title || '',
+                    subtitle: item.subtitle || '',
+                    days: [],
+                };
+                groupMap.set(key, group);
+                groups.push(group);
+            }
+            groupMap.get(key).days.push(item);
         });
 
-        rows.forEach((row) => {
-            const days = (row.dataset.days || '').split(',').filter(Boolean).map(Number);
-            const isEventRow = row.dataset.event === '1';
-            const badge = row.querySelector('.day-badge');
-            row.querySelectorAll('.today-marker, .next-marker').forEach((el) => el.remove());
+        const todayItem = currentSchedule.find((d) => d.day === todayDay);
+        const hasStreamToday = Boolean(todayItem && (todayItem.status === 'live' || todayItem.status === 'weekend'));
+        const nextStream = hasStreamToday ? null : findNextStreamItem(currentSchedule, todayDay);
 
-            const isTodayRow = days.includes(day);
-            const isNextRow = !isEventRow && !hasStreamToday && nextStreamDay !== null && days.includes(nextStreamDay);
+        const frag = document.createDocumentFragment();
 
-            row.classList.toggle('is-today', isTodayRow);
-            row.classList.toggle('is-next', isNextRow);
+        if (groups.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'routine-row';
+            li.dataset.days = '';
+            const p = document.createElement('p');
+            p.className = 'routine-desc';
+            appendSafeRoutineText(p, '😴 สัปดาห์นี้พักไลฟ์ชั่วคราว แวะติดตามอัปเดตใน สตอรี่ IG น้า');
+            li.appendChild(p);
+            frag.appendChild(li);
+        } else {
+            groups.forEach((group) => {
+                const li = document.createElement('li');
+                li.className = 'routine-row';
+                const groupDayNums = group.days.map((d) => d.day);
+                li.dataset.days = groupDayNums.join(',');
+                if (group.status === 'event') li.dataset.event = '1';
 
-            if (badge && (isTodayRow || isNextRow)) {
-                const marker = document.createElement('span');
-                marker.className = isTodayRow ? 'today-marker' : 'next-marker';
-                marker.textContent = isTodayRow ? 'วันนี้' : 'ไลฟ์ถัดไป';
-                badge.appendChild(marker);
+                const isTodayRow = groupDayNums.includes(todayDay);
+                const isNextRow =
+                    group.status !== 'event' && !hasStreamToday && nextStream && groupDayNums.includes(nextStream.day);
+
+                li.classList.toggle('is-today', isTodayRow);
+                li.classList.toggle('is-next', Boolean(isNextRow));
+
+                const top = document.createElement('div');
+                top.className = 'routine-top';
+
+                const badgeWrap = document.createElement('div');
+                badgeWrap.className = 'schedule-badges';
+
+                const badge = document.createElement('span');
+                const badgeClass =
+                    group.status === 'weekend'
+                        ? 'badge-weekend'
+                        : group.status === 'event'
+                          ? 'badge-event'
+                          : 'badge-live';
+                badge.className = `day-badge ${badgeClass}`;
+                badge.textContent = formatDayGroupLabel(group.days, group.status);
+                badgeWrap.appendChild(badge);
+
+                if (isTodayRow || isNextRow) {
+                    const marker = document.createElement('span');
+                    marker.className = isTodayRow ? 'today-marker' : 'next-marker';
+                    marker.textContent = isTodayRow ? 'วันนี้' : 'ไลฟ์ถัดไป';
+                    badgeWrap.appendChild(marker);
+                }
+
+                if (group.status === 'event') {
+                    const eventPill = document.createElement('span');
+                    eventPill.className = 'event-marker';
+                    eventPill.textContent = 'งานนอก';
+                    badgeWrap.appendChild(eventPill);
+                }
+
+                top.appendChild(badgeWrap);
+
+                if (group.time) {
+                    const timeEl = document.createElement('span');
+                    timeEl.className = 'time-text';
+                    timeEl.textContent = group.time;
+                    top.appendChild(timeEl);
+                }
+
+                li.appendChild(top);
+
+                const desc = document.createElement('p');
+                desc.className = 'routine-desc';
+                const combinedTitle = [group.title, group.subtitle].filter(Boolean).join(' ');
+                const rawTitle =
+                    combinedTitle ||
+                    (group.status === 'weekend'
+                        ? 'Weekend Live บางอาทิตย์ ประกาศใน สตอรี่ IG จ้า!'
+                        : group.status === 'event'
+                          ? 'ออกอีเวนต์ / งานนอก ติดตามอัปเดตใน สตอรี่ IG จ้า!'
+                          : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
+                appendSafeRoutineText(desc, `${getStatusPrefix(group.status, rawTitle)}${rawTitle}`);
+                li.appendChild(desc);
+
+                frag.appendChild(li);
+            });
+        }
+
+        routineListEl.replaceChildren(frag);
+    }
+
+    function renderScheduleUI(todayDay = getBangkokTimeParts().day) {
+        renderWeekStrip(todayDay);
+        renderDayDetail(todayDay);
+        renderRoutineList(todayDay);
+        syncScheduleViewMode();
+    }
+
+    if (weekStripEl) {
+        weekStripEl.addEventListener('click', (e) => {
+            const btn = e.target.closest?.('.week-day');
+            if (!btn) return;
+            const dayNum = Number(btn.dataset.day);
+            if (Number.isNaN(dayNum)) return;
+            selectedScheduleDay = dayNum;
+            showAllSchedule = false;
+            renderScheduleUI();
+        });
+
+        weekStripEl.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const buttons = Array.from(weekStripEl.querySelectorAll('.week-day'));
+            const idx = buttons.indexOf(document.activeElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+            const nextBtn = buttons[nextIdx];
+            const dayNum = Number(nextBtn.dataset.day);
+            if (!Number.isNaN(dayNum)) {
+                selectedScheduleDay = dayNum;
+                showAllSchedule = false;
+                renderScheduleUI();
+                weekStripEl.querySelector(`.week-day[data-day="${dayNum}"]`)?.focus();
             }
+        });
+    }
+
+    if (scheduleDetailEl) {
+        scheduleDetailEl.addEventListener('click', (e) => {
+            const jumpBtn = e.target.closest?.('.next-jump-btn');
+            if (!jumpBtn) return;
+            const targetDay = Number(jumpBtn.dataset.jumpDay);
+            if (Number.isNaN(targetDay)) return;
+            selectedScheduleDay = targetDay;
+            showAllSchedule = false;
+            renderScheduleUI();
+        });
+    }
+
+    if (scheduleToggleBtn) {
+        scheduleToggleBtn.addEventListener('click', () => {
+            showAllSchedule = !showAllSchedule;
+            renderScheduleUI();
         });
     }
 
     function updateDailyStatus() {
         const { day } = getBangkokTimeParts();
-        highlightTodaySchedule(day);
+        renderScheduleUI(day);
 
         if (!statusPill || !statusText) return;
 
@@ -273,121 +673,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderNotionSchedule(schedule) {
         if (!Array.isArray(schedule) || schedule.length === 0) return;
 
-        const weekStrip = document.getElementById('week-strip');
-        const routineList = document.getElementById('routine-list');
+        currentSchedule = schedule.map((item) => ({
+            day: Number(item.day),
+            short: item.short || '',
+            full: item.full || '',
+            status: item.status || 'rest',
+            time: item.time || '',
+            title: item.title || '',
+            subtitle: '',
+        }));
 
-        if (weekStrip) {
-            const frag = document.createDocumentFragment();
-            schedule.forEach((item) => {
-                const span = document.createElement('span');
-                const statusClass =
-                    item.status === 'live'
-                        ? 'is-stream-live'
-                        : item.status === 'weekend'
-                          ? 'is-stream-weekend'
-                          : item.status === 'event'
-                            ? 'is-stream-event'
-                            : 'is-rest';
-                span.className = `week-day ${statusClass}`;
-                span.dataset.day = String(item.day);
-                span.textContent = item.short;
-                frag.appendChild(span);
-            });
-            weekStrip.replaceChildren(frag);
+        if (!currentSchedule.some((d) => d.day === selectedScheduleDay)) {
+            selectedScheduleDay = getBangkokTimeParts().day;
         }
 
-        if (routineList) {
-            const activeDays = schedule.filter(
-                (item) => item.status === 'live' || item.status === 'weekend' || item.status === 'event'
-            );
-            const groups = [];
-            const groupMap = new Map();
-
-            activeDays.forEach((item) => {
-                const key = `${item.status}||${item.time || ''}||${item.title || ''}`;
-                if (!groupMap.has(key)) {
-                    const group = {
-                        status: item.status,
-                        time: item.time || '',
-                        title: item.title || '',
-                        days: [],
-                    };
-                    groupMap.set(key, group);
-                    groups.push(group);
-                }
-                groupMap.get(key).days.push(item);
-            });
-
-            const frag = document.createDocumentFragment();
-
-            if (groups.length === 0) {
-                const li = document.createElement('li');
-                li.className = 'routine-row';
-                li.dataset.days = '';
-                const p = document.createElement('p');
-                p.className = 'routine-desc';
-                appendSafeRoutineText(p, '😴 สัปดาห์นี้พักไลฟ์ชั่วคราว แวะติดตามอัปเดตในสตอรี่ IG น้า');
-                li.appendChild(p);
-                frag.appendChild(li);
-            } else {
-                groups.forEach((group) => {
-                    const li = document.createElement('li');
-                    li.className = 'routine-row';
-                    li.dataset.days = group.days.map((d) => d.day).join(',');
-                    if (group.status === 'event') li.dataset.event = '1';
-
-                    const top = document.createElement('div');
-                    top.className = 'routine-top';
-
-                    const badge = document.createElement('span');
-                    const badgeClass =
-                        group.status === 'weekend'
-                            ? 'badge-weekend'
-                            : group.status === 'event'
-                              ? 'badge-event'
-                              : 'badge-live';
-                    badge.className = `day-badge ${badgeClass}`;
-                    badge.textContent = formatDayGroupLabel(group.days, group.status);
-                    top.appendChild(badge);
-
-                    if (group.time) {
-                        const timeEl = document.createElement('span');
-                        timeEl.className = 'time-text';
-                        timeEl.textContent = group.time;
-                        top.appendChild(timeEl);
-                    }
-
-                    li.appendChild(top);
-
-                    const desc = document.createElement('p');
-                    desc.className = 'routine-desc';
-                    const rawTitle =
-                        group.title ||
-                        (group.status === 'weekend'
-                            ? 'Weekend Live บางอาทิตย์ ประกาศในสตอรี่ IG จ้า!'
-                            : group.status === 'event'
-                              ? 'ออกอีเวนต์ / งานนอก ติดตามอัปเดตในสตอรี่ IG จ้า!'
-                              : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
-                    const hasLeadingEmoji = /^[\p{Extended_Pictographic}]/u.test(rawTitle);
-                    const prefix = hasLeadingEmoji
-                        ? ''
-                        : group.status === 'weekend'
-                          ? '🎉 '
-                          : group.status === 'event'
-                            ? '🎪 '
-                            : '🔴 ';
-                    appendSafeRoutineText(desc, `${prefix}${rawTitle}`);
-                    li.appendChild(desc);
-
-                    frag.appendChild(li);
-                });
-            }
-
-            routineList.replaceChildren(frag);
-        }
-
-        const { day } = getBangkokTimeParts();
-        highlightTodaySchedule(day);
+        renderScheduleUI();
     }
 
     function renderNotionStats(stats) {

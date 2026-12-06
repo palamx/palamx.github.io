@@ -28,8 +28,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261206b">
-    <script src="script.js?v=20261206b" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261206c">
+    <script src="script.js?v=20261206c" defer></script>
 </head>
 <body>
     <!-- Inline SVG Icon Sprite (replaces 102KB Font Awesome CSS + 3 webfont files) -->
@@ -211,27 +211,62 @@
             <!-- LIVE SCHEDULE -->
             <section class="card bento-routine">
                 <div class="washi-tape tape-coral" aria-hidden="true"></div>
-                <div class="card-head compact">
+                <div class="card-head compact schedule-head">
                     <div class="card-title-group">
                         <span class="icon-badge bg-coral"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"></use></svg></span>
                         <div>
                             <h2>ตารางไลฟ์ YouTube</h2>
-                            <p class="card-sub">แวะมานั่งคุยกันตามเวลาประมาณนี้น้า</p>
+                            <p class="card-sub">ลองกดเลือกวันเพื่อดูเวลาไลฟ์เลยน้า</p>
                         </div>
+                    </div>
+                    <button type="button" class="schedule-toggle-btn" id="schedule-toggle-all" aria-pressed="false">ดูทั้งหมด</button>
+                </div>
+
+                <div class="week-strip" id="week-strip" role="tablist" aria-label="เลือกดูตารางไลฟ์ประจำสัปดาห์">
+                    <button type="button" class="week-day is-stream-live" data-day="1" role="tab" aria-selected="false">
+                        <span class="week-day-label">จ</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-rest" data-day="2" role="tab" aria-selected="false">
+                        <span class="week-day-label">อ</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-stream-live" data-day="3" role="tab" aria-selected="false">
+                        <span class="week-day-label">พ</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-rest" data-day="4" role="tab" aria-selected="false">
+                        <span class="week-day-label">พฤ</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-rest" data-day="5" role="tab" aria-selected="false">
+                        <span class="week-day-label">ศ</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-stream-weekend" data-day="6" role="tab" aria-selected="false">
+                        <span class="week-day-label">ส</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="week-day is-stream-weekend" data-day="0" role="tab" aria-selected="false">
+                        <span class="week-day-label">อา</span>
+                        <span class="week-day-dot" aria-hidden="true"></span>
+                    </button>
+                </div>
+
+                <div class="schedule-detail" id="schedule-detail" role="tabpanel" aria-live="polite">
+                    <div class="schedule-detail-card is-live">
+                        <div class="routine-top">
+                            <div class="schedule-badges">
+                                <span class="day-badge badge-live">วันจันทร์</span>
+                            </div>
+                            <span class="time-text">10:00–12:30 น.</span>
+                        </div>
+                        <p class="schedule-detail-title">🔴 Morning Live</p>
+                        <p class="routine-desc">นั่งเล่นเกมคุยเล่นเป็นเพื่อนช่วงเช้า</p>
                     </div>
                 </div>
 
-                <div class="week-strip" id="week-strip" aria-label="สรุปวันไลฟ์ประจำสัปดาห์">
-                    <span class="week-day is-stream-live" data-day="1">จ</span>
-                    <span class="week-day is-rest" data-day="2">อ</span>
-                    <span class="week-day is-stream-live" data-day="3">พ</span>
-                    <span class="week-day is-rest" data-day="4">พฤ</span>
-                    <span class="week-day is-rest" data-day="5">ศ</span>
-                    <span class="week-day is-stream-weekend" data-day="6">ส</span>
-                    <span class="week-day is-stream-weekend" data-day="0">อา</span>
-                </div>
-
-                <ul class="routine-list" id="routine-list">
+                <ul class="routine-list" id="routine-list" hidden>
                     <li class="routine-row" data-days="1,3">
                         <div class="routine-top">
                             <span class="day-badge badge-live">จันทร์ &amp; พุธ</span>
