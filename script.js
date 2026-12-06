@@ -236,8 +236,185 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function formatDayGroupLabel(days, status) {
+        if (days.length === 1) return days[0].full;
+        if (days.length === 2) {
+            return status === 'weekend'
+                ? `${days[0].full} / ${days[1].full}`
+                : `${days[0].full} & ${days[1].full}`;
+        }
+        return days.map((d) => d.full).join(', ');
+    }
+
+    function appendSafeRoutineText(container, text) {
+        const marker = 'สตอรี่ IG';
+        const idx = text.indexOf(marker);
+        if (idx === -1) {
+            container.appendChild(document.createTextNode(text));
+            return;
+        }
+        if (idx > 0) {
+            container.appendChild(document.createTextNode(text.slice(0, idx)));
+        }
+        const a = document.createElement('a');
+        a.href = 'https://www.instagram.com/palampampamx/';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = marker;
+        container.appendChild(a);
+        const rest = text.slice(idx + marker.length);
+        if (rest) {
+            container.appendChild(document.createTextNode(rest));
+        }
+    }
+
+    function renderNotionSchedule(schedule) {
+        if (!Array.isArray(schedule) || schedule.length === 0) return;
+
+        const weekStrip = document.getElementById('week-strip');
+        const routineList = document.getElementById('routine-list');
+
+        if (weekStrip) {
+            const frag = document.createDocumentFragment();
+            schedule.forEach((item) => {
+                const span = document.createElement('span');
+                const statusClass =
+                    item.status === 'live'
+                        ? 'is-stream-live'
+                        : item.status === 'weekend'
+                          ? 'is-stream-weekend'
+                          : 'is-rest';
+                span.className = `week-day ${statusClass}`;
+                span.dataset.day = String(item.day);
+                span.textContent = item.short;
+                frag.appendChild(span);
+            });
+            weekStrip.replaceChildren(frag);
+        }
+
+        if (routineList) {
+            const activeDays = schedule.filter((item) => item.status === 'live' || item.status === 'weekend');
+            const groups = [];
+            const groupMap = new Map();
+
+            activeDays.forEach((item) => {
+                const key = `${item.status}||${item.time || ''}||${item.title || ''}`;
+                if (!groupMap.has(key)) {
+                    const group = {
+                        status: item.status,
+                        time: item.time || '',
+                        title: item.title || '',
+                        days: [],
+                    };
+                    groupMap.set(key, group);
+                    groups.push(group);
+                }
+                groupMap.get(key).days.push(item);
+            });
+
+            const frag = document.createDocumentFragment();
+
+            if (groups.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'routine-row';
+                li.dataset.days = '';
+                const p = document.createElement('p');
+                p.className = 'routine-desc';
+                appendSafeRoutineText(p, '😴 สัปดาห์นี้พักไลฟ์ชั่วคราว แวะติดตามอัปเดตในสตอรี่ IG น้า');
+                li.appendChild(p);
+                frag.appendChild(li);
+            } else {
+                groups.forEach((group) => {
+                    const li = document.createElement('li');
+                    li.className = 'routine-row';
+                    li.dataset.days = group.days.map((d) => d.day).join(',');
+
+                    const top = document.createElement('div');
+                    top.className = 'routine-top';
+
+                    const badge = document.createElement('span');
+                    badge.className = `day-badge ${group.status === 'weekend' ? 'badge-weekend' : 'badge-live'}`;
+                    badge.textContent = formatDayGroupLabel(group.days, group.status);
+                    top.appendChild(badge);
+
+                    if (group.time) {
+                        const timeEl = document.createElement('span');
+                        timeEl.className = 'time-text';
+                        timeEl.textContent = group.time;
+                        top.appendChild(timeEl);
+                    }
+
+                    li.appendChild(top);
+
+                    const desc = document.createElement('p');
+                    desc.className = 'routine-desc';
+                    const rawTitle =
+                        group.title ||
+                        (group.status === 'weekend'
+                            ? 'Weekend Live บางอาทิตย์ ประกาศในสตอรี่ IG จ้า!'
+                            : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
+                    const hasLeadingEmoji = /^[\p{Extended_Pictographic}]/u.test(rawTitle);
+                    const prefix = hasLeadingEmoji ? '' : group.status === 'weekend' ? '🎉 ' : '🔴 ';
+                    appendSafeRoutineText(desc, `${prefix}${rawTitle}`);
+                    li.appendChild(desc);
+
+                    frag.appendChild(li);
+                });
+            }
+
+            routineList.replaceChildren(frag);
+        }
+
+        const { day } = getBangkokTimeParts();
+        highlightTodaySchedule(day);
+    }
+
+    function renderNotionStats(stats) {
+        if (!Array.isArray(stats) || stats.length === 0) return;
+        const statsStrip = document.getElementById('stats-strip');
+        if (!statsStrip) return;
+
+        const frag = document.createDocumentFragment();
+        stats.forEach((item) => {
+            if (!item?.platform || !item?.count) return;
+            const pill = document.createElement('div');
+            pill.className = 'stat-pill';
+            const label = document.createElement('span');
+            label.textContent = item.platform;
+            const value = document.createElement('strong');
+            value.textContent = item.count;
+            pill.appendChild(label);
+            pill.appendChild(value);
+            frag.appendChild(pill);
+        });
+        if (frag.childNodes.length > 0) {
+            statsStrip.replaceChildren(frag);
+        }
+    }
+
+    async function loadHubConfig() {
+        if (!LIVE_TRACKER_CONFIG.workerUrl) return;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        try {
+            const base = LIVE_TRACKER_CONFIG.workerUrl.replace(/\/+$/, '').replace(/\/live$/, '');
+            const res = await fetch(`${base}/config`, { signal: controller.signal });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data?.ok) {
+                renderNotionSchedule(data.schedule);
+                renderNotionStats(data.stats);
+            }
+        } catch {
+            // Keep static HTML fallback seamlessly
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
     updateDailyStatus();
     checkYouTubeLive();
+    loadHubConfig();
 
     setInterval(() => {
         if (!document.hidden) updateDailyStatus();
