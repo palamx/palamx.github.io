@@ -140,7 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let hasStreamToday = false;
 
         rows.forEach((row) => {
-            const days = (row.dataset.days || '').split(',').map(Number);
+            if (row.dataset.event === '1') return;
+            const days = (row.dataset.days || '').split(',').filter(Boolean).map(Number);
             days.forEach((d) => streamDays.add(d));
             if (days.includes(day)) hasStreamToday = true;
         });
@@ -163,12 +164,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         rows.forEach((row) => {
-            const days = (row.dataset.days || '').split(',').map(Number);
+            const days = (row.dataset.days || '').split(',').filter(Boolean).map(Number);
+            const isEventRow = row.dataset.event === '1';
             const badge = row.querySelector('.day-badge');
             row.querySelectorAll('.today-marker, .next-marker').forEach((el) => el.remove());
 
             const isTodayRow = days.includes(day);
-            const isNextRow = !hasStreamToday && nextStreamDay !== null && days.includes(nextStreamDay);
+            const isNextRow = !isEventRow && !hasStreamToday && nextStreamDay !== null && days.includes(nextStreamDay);
 
             row.classList.toggle('is-today', isTodayRow);
             row.classList.toggle('is-next', isNextRow);
@@ -283,7 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? 'is-stream-live'
                         : item.status === 'weekend'
                           ? 'is-stream-weekend'
-                          : 'is-rest';
+                          : item.status === 'event'
+                            ? 'is-stream-event'
+                            : 'is-rest';
                 span.className = `week-day ${statusClass}`;
                 span.dataset.day = String(item.day);
                 span.textContent = item.short;
@@ -293,7 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (routineList) {
-            const activeDays = schedule.filter((item) => item.status === 'live' || item.status === 'weekend');
+            const activeDays = schedule.filter(
+                (item) => item.status === 'live' || item.status === 'weekend' || item.status === 'event'
+            );
             const groups = [];
             const groupMap = new Map();
 
@@ -328,12 +334,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const li = document.createElement('li');
                     li.className = 'routine-row';
                     li.dataset.days = group.days.map((d) => d.day).join(',');
+                    if (group.status === 'event') li.dataset.event = '1';
 
                     const top = document.createElement('div');
                     top.className = 'routine-top';
 
                     const badge = document.createElement('span');
-                    badge.className = `day-badge ${group.status === 'weekend' ? 'badge-weekend' : 'badge-live'}`;
+                    const badgeClass =
+                        group.status === 'weekend'
+                            ? 'badge-weekend'
+                            : group.status === 'event'
+                              ? 'badge-event'
+                              : 'badge-live';
+                    badge.className = `day-badge ${badgeClass}`;
                     badge.textContent = formatDayGroupLabel(group.days, group.status);
                     top.appendChild(badge);
 
@@ -352,9 +365,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         group.title ||
                         (group.status === 'weekend'
                             ? 'Weekend Live บางอาทิตย์ ประกาศในสตอรี่ IG จ้า!'
-                            : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
+                            : group.status === 'event'
+                              ? 'ออกอีเวนต์ / งานนอก ติดตามอัปเดตในสตอรี่ IG จ้า!'
+                              : 'YouTube Live นั่งเล่นเกมคุยเล่นกัน');
                     const hasLeadingEmoji = /^[\p{Extended_Pictographic}]/u.test(rawTitle);
-                    const prefix = hasLeadingEmoji ? '' : group.status === 'weekend' ? '🎉 ' : '🔴 ';
+                    const prefix = hasLeadingEmoji
+                        ? ''
+                        : group.status === 'weekend'
+                          ? '🎉 '
+                          : group.status === 'event'
+                            ? '🎪 '
+                            : '🔴 ';
                     appendSafeRoutineText(desc, `${prefix}${rawTitle}`);
                     li.appendChild(desc);
 

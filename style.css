@@ -675,6 +675,12 @@ textarea:focus-visible {
     border: 1px solid rgba(229, 169, 26, 0.3);
 }
 
+.week-day.is-stream-event {
+    background: var(--mint);
+    color: #165B46;
+    border: 1px solid rgba(22, 91, 70, 0.25);
+}
+
 .week-day.is-rest {
     background: var(--surface-soft);
     color: var(--text-muted);
@@ -741,6 +747,7 @@ textarea:focus-visible {
 
 .badge-live { background: var(--coral-soft); color: #9F1222; }
 .badge-weekend { background: var(--honey-soft); color: #6E4E00; }
+.badge-event { background: var(--mint); color: #165B46; }
 
 .today-marker {
     font-size: 0.66rem;
