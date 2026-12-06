@@ -335,6 +335,17 @@ document.addEventListener('DOMContentLoaded', () => {
             timeEl.className = 'time-text';
             timeEl.textContent = item.time;
             top.appendChild(timeEl);
+        } else if (item.status === 'rest') {
+            const nextUpcoming = findNextStreamItem(currentSchedule, item.day);
+            if (nextUpcoming) {
+                const jumpBtn = document.createElement('button');
+                jumpBtn.type = 'button';
+                jumpBtn.className = 'next-jump-btn';
+                jumpBtn.dataset.jumpDay = String(nextUpcoming.day);
+                const nextLabel = nextUpcoming.status === 'event' ? 'คิวถัดไป' : 'ไลฟ์ถัดไป';
+                jumpBtn.textContent = `${nextLabel}: ${nextUpcoming.full} →`;
+                top.appendChild(jumpBtn);
+            }
         }
 
         card.appendChild(top);
@@ -352,21 +363,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.title || 'ชาร์จแบตเตรียมลุยไลฟ์หน้า แวะดูคลิปย้อนหลังหรือติดตามอัปเดตใน สตอรี่ IG รอได้เลยน้า'
             );
             card.appendChild(descEl);
-
-            const nextUpcoming = findNextStreamItem(currentSchedule, item.day);
-            if (nextUpcoming) {
-                const jumpRow = document.createElement('div');
-                jumpRow.className = 'next-jump-row';
-                const jumpBtn = document.createElement('button');
-                jumpBtn.type = 'button';
-                jumpBtn.className = 'next-jump-btn';
-                jumpBtn.dataset.jumpDay = String(nextUpcoming.day);
-                const nextLabel = nextUpcoming.status === 'event' ? 'คิวถัดไป' : 'ไลฟ์ถัดไป';
-                const timeSuffix = nextUpcoming.time ? ` · ${nextUpcoming.time}` : '';
-                jumpBtn.textContent = `${nextLabel}: วัน${nextUpcoming.full}${timeSuffix} →`;
-                jumpRow.appendChild(jumpBtn);
-                card.appendChild(jumpRow);
-            }
         } else {
             const rawTitle =
                 item.title ||
