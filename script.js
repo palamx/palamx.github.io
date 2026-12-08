@@ -341,16 +341,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (item.status === 'rest') {
             const titleEl = document.createElement('p');
             titleEl.className = 'schedule-detail-title';
-            titleEl.textContent = isToday ? '😴 วันนี้แปมพักผ่อน' : '😴 วันพักไลฟ์';
+            const restLead = isToday ? '😴 วันนี้แปมพักผ่อน' : '😴 วันพักไลฟ์';
+            const restNote = item.title || 'ติดตามอัปเดตใน สตอรี่ IG ได้เลย';
+            titleEl.appendChild(document.createTextNode(`${restLead} · `));
+            const noteSpan = document.createElement('span');
+            noteSpan.className = 'schedule-detail-note';
+            appendSafeRoutineText(noteSpan, restNote);
+            titleEl.appendChild(noteSpan);
             card.appendChild(titleEl);
-
-            const descEl = document.createElement('p');
-            descEl.className = 'routine-desc';
-            appendSafeRoutineText(
-                descEl,
-                item.title || 'ติดตามอัปเดตใน สตอรี่ IG ได้เลย'
-            );
-            card.appendChild(descEl);
         } else {
             const rawTitle =
                 item.title ||
