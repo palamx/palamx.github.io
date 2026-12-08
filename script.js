@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
             descEl.className = 'routine-desc';
             appendSafeRoutineText(
                 descEl,
-                item.title || 'ชาร์จแบตเตรียมลุยไลฟ์หน้า แวะดูคลิปย้อนหลังหรือติดตามอัปเดตใน สตอรี่ IG รอได้เลยน้า'
+                item.title || 'ติดตามอัปเดตใน สตอรี่ IG ได้เลย'
             );
             card.appendChild(descEl);
         } else {

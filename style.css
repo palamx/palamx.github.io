@@ -789,13 +789,13 @@ textarea:focus-visible {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.34rem;
     border: 1.5px solid var(--border-soft);
     border-radius: 16px;
-    padding: 0.85rem 0.98rem;
+    padding: 0.95rem 1rem;
     background: var(--surface-soft);
-    min-height: 112px;
+    min-height: 120px;
 }
 
 .schedule-detail-card.is-live {
@@ -914,6 +914,7 @@ textarea:focus-visible {
     gap: 0.5rem;
     margin-bottom: 0.22rem;
     flex-wrap: wrap;
+    min-height: 1.75rem;
 }
 
 .day-badge {
